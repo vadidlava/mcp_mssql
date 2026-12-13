@@ -135,7 +135,7 @@ limits and the procedure allow-list, is in the [user guide](../README.md#importa
 `.env` is loaded from the working directory when present. To point at another file:
 
 ```ini
-MSSQL_MCP_ENV_FILE=C:\secure\mssql-mcp.env
+MSSQL_MCP_ENV_FILE=C:\secure\mssql-mcp.env  # ruta de Windows
 ```
 
 Never commit a file with credentials; `.gitignore` already blocks `.env` and `*.env`.

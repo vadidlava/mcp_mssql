@@ -21,7 +21,7 @@ El alcance es este repositorio. No describe clientes, entornos concretos ni cred
 
 ## 3. Comandos exactos
 
-Tomados de `package.json:19`; el manifiesto declara además `start`, `test:watch` e `inspector`, ninguno de ellos comando de verificación, y no incluye script de lint.
+Tomados de `package.json:36`; el manifiesto declara además `start`, `test:watch` e `inspector`, ninguno de ellos comando de verificación, y no incluye script de lint.
 
 - `npm run build` — compila a `dist/`.
 - `npm run typecheck` — comprueba tipos sin emitir.
@@ -80,7 +80,7 @@ y cierre.
 
 - `package-lock.json` existe en este checkout y `npm ci` resuelve desde él.
 - `opencode.json` existe en la raíz y `test/genericity.test.ts:88` lo exige.
-- `test/docs.test.ts:29` incluye este mismo `AGENTS.md` en el chequeo de enlaces
+- `test/docs.test.ts:30` incluye este mismo `AGENTS.md` en el chequeo de enlaces
   relativos.
 - `npm run typecheck` termina en 0 y `npm test` termina en 0 con 18/18 archivos y
   153/153 pruebas.

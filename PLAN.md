@@ -26,6 +26,32 @@
 - **Limit the technical lead identified and the orchestrator accepts as real:** the 65 reformatted files were never under version control, so no diff exists for them. "No logic changed" cannot be proven; only the result can be checked — suite green and samples at four spaces. The architect must decide whether that substitute evidence is acceptable before closing (stage 10).
 - Full verification executed, 2026-12-13 04:44 UTC, tester session `ses_d9393e5bbffejUGcgkDY07tuiQ`, six commands in order: `typecheck` **exit 0**; `format:check` **exit 0** with literal `All matched files use Prettier code style!`; `npm test` **exit 0, 18/18 files, 153/153 tests, 941 ms**; `build` **exit 0**; `npm pack --dry-run` **exit 0**, 106 files, `dist/index.js` included, `README.md`, `LICENSE`, the two documentation files and `.env.example` present, tarball `vadidlava-mssql-mcp-0.1.1.tgz`; `git ls-files` **3 entries**.
 - Consequence: `AGENTS.md:87` is now false — it still says `format:check` fails on 75 files. Correction dispatched with the measured output quoted in the brief. The 75-versus-65 discrepancy is settled by the same run: with `tabWidth: 4` pinned, the files already using four spaces stopped failing without being rewritten.
+- **Commit created, 2026-12-13 05:04 UTC**, verified by the orchestrator's own read: `.git/refs/heads/develop` = `2705759d1395ae61c356090f4720a41f30b4215a`; `.git/logs/HEAD:3` records `commit: feat: import mssql-mcp 0.1.1 as the public baseline`; `main` still at `d9a6b9c`. The role reported 213 files changed, 28 207 insertions, 214 files under control and a clean tree. **The project is under version control for the first time.**
+
+### Periodic re-evaluation — 2026-12-13 05:06 UTC (trigger passed: 17 dispatches since the last reset)
+
+- **tester: keep.** Seven more validations and two verification runs this period, all literal; the six-command run produced the evidence that closed the formatting question.
+- **coder: keep.** Four small, precise tasks; each touched only its files.
+- **technical-lead: keep — finally exercised, and its return was the best of the period.** It caught the `git-ops` prose/permission contradiction before it blocked a commit, proposed splitting the review for a real budget reason, and named the lost baseline honestly.
+- **architect: keep.** Its six content changes were concrete and two of them had to be softened to respect the user's no-specific-phases rule; it accepted that without defending them.
+- **maintainer, git-ops: keep.** Both executed exactly their whitelists; the maintainer's scope note about skipping its usual listing was correct and it said so.
+- **reviewer: unexercised, and that is the next dispatch.** Two instances are planned on disjoint sets.
+- Generatable roles: still none justified.
+- Sequence check: implementation stayed inside the green light; the workflow amendment itself followed mechanical validation, architect content validation and the user's approval **before** ruling.
+- **Process failure, recorded:** the periodic trigger (10) was exceeded by seven dispatches before this entry — the count was not tracked between 03:24 and 05:06. The rule exists to force a re-check before cost grows; it was applied late. Correction: the count is written next to every dispatch from now on, not reconstructed afterwards.
+- Self-evaluation: the recurring defect remains composing artefacts against an intention instead of against the validator that judges them — three occurrences this session (FC-20, FC-22, the workflow heading/owner). Each was caught, none by me first on the first try.
+- Next trigger: 10 delegated tasks. Count resets to 0 here.
+
+### Stage 10 — architect's conformance verdict, 2026-12-13 06:02 UTC
+
+- **Verdict: CONFORME CON CONDICIONES. No veto.** Session `ses_d938c6f1bffeQDDOYtTvJ2pr08`, driven by the brief validated at 05:56 UTC.
+- **On the substitute evidence for the 65 reformatted files — accepted, once, and for a stated reason:** the prior content is unrecoverable, so "the logic did not change" is not provable by diff and never will be; what Prettier does is a deterministic transformation that preserves the AST; the `tabWidth: 4` pin explains the 75→65 difference; and the measurement corroborates it (`format:check` 0, `typecheck` 0, 153/153, `build` 0) along with the reviewer's eight samples. **Recorded limitation and the sentence that closes it:** from commit `2705759` a baseline exists, so **every future reformat is diffable**. The substitution is not accepted as proven equivalence, and it is not accepted twice.
+- **On architecture:** no boundary, contract, dependency or recorded decision broken. Verified independently: binary `mssql-mcp`, `mcpName`, stdio transport and the single npm identity agree across manifest, registry file and decision record; `MSSQL_DATABASE` is required in both manifest and code; credentials are optional to match Windows authentication; the `.env` loading the README claims exists in `src/index.ts`.
+- **Scope:** matches what was authorised, including the two user-approved extensions — the npm scope (before the green light) and the versioned orchestration tooling (after it). Both accepted explicitly here, not by default.
+- **Deviations found, both documentary and low severity:** D-1 `AGENTS.md:24` cited `package.json:19` where the scripts now start at `:36`; D-2 `AGENTS.md:83` cited `test/docs.test.ts:29` where the link check is at `:30`. Same document/reality drift as FC-22, inside a file the green light covered.
+- **Conditions before closure:** (1) correct D-1 and D-2 — in progress; (2) record in this section that the substitute evidence is accepted once — done above.
+- Conditions met, 2026-12-13 06:14 UTC: `AGENTS.md:24` now cites `package.json:36` and `AGENTS.md:83` cites `test/docs.test.ts:30`, both verified by the orchestrator's own read against the files themselves (`"scripts": {` at line 36; the link test at line 30). Condition 2 recorded above. **Stage 10 is satisfied.**
+- Closing verification dispatched, 06:15 UTC: `npm test`, `npm run format:check` and `git status --porcelain`, to certify the tree at the moment of closure and to see exactly what the second commit must carry.
 
 ## 1. Objective
 

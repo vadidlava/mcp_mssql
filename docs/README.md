@@ -187,7 +187,7 @@ Per-connection aliases accept `MSSQL_CONN_<ALIAS>_QUERY_TIMEOUT_MS`, `MSSQL_CONN
 The server loads `.env` from its working directory when present. It does not overwrite variables already set by the MCP client. To choose a different file:
 
 ```ini
-MSSQL_MCP_ENV_FILE=C:\secure\mssql-mcp.env
+MSSQL_MCP_ENV_FILE=C:\secure\mssql-mcp.env  # ruta de Windows
 ```
 
 Passwords may be plaintext in the harness configuration for closed development environments, but they are never returned by a tool or written to logs. The logger redacts keys containing `password`, `pwd`, `secret`, `token` or `credential`.

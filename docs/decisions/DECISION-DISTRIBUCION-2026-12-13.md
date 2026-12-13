@@ -31,16 +31,28 @@ Comprobado contra el registro npm el 2026-12-12:
 
 ## 3. Ámbito del primer commit público
 
-El primer commit lleva solo el producto. La lista aprobada es: `src/`, `test/`, `scripts/`, `docs/`,
-`package.json`, `package-lock.json`, `tsconfig.json`, ambos archivos de configuración de Vitest,
-`.npmrc`, `.env.example`, `opencode.json`, `AGENTS.md`, `CHANGELOG.md`, `README.md`, `LICENSE` y
-`.gitignore`. Los artefactos de distribución creados por este plan — `server.json`,
-`.github/workflows/ci.yml` y `CONTRIBUTING.md` — forman parte del producto distribuible y se
-confirman con él.
+**Decisión vigente (reversión del 2026-12-13 a las 02:22 UTC).** El primer commit lleva el producto
+y además `.agents/`, `.opencode/`, `templates/` y `PLAN.md`. Las cuatro rutas se versionan por
+decisión del usuario en esa fecha, que revirtió la exclusión aprobada a las
+01:29 UTC. La consecuencia se expuso antes de elegir y el usuario la aceptó: un repositorio público
+expone todas las ramas, así que estos archivos serán legibles por cualquiera en cuanto se empuje
+`develop`, y el merge de release los lleva a `main`. Con ello, `.gitignore` mantiene la lista
+estándar de Node —registros, dependencias, `dist`, empaquetados, archivos de entorno y
+cobertura— y añade las reglas de `.DS_Store`, `/.vscode/` y `/.idea/`.
 
-Quedan fuera por decisión expresa: `.agents/`, `.opencode/`, `templates/` y `PLAN.md`. La
-herramienta de orquestación se queda local; el repositorio público documenta el producto, no esta
-sesión. La exclusión es una decisión registrada, no un olvido.
+La lista que sigue es la aprobada a las 01:29 UTC y permanece vigente para el producto: `src/`,
+`test/`, `scripts/`, `docs/`, `package.json`, `package-lock.json`, `tsconfig.json`, ambos archivos
+de configuración de Vitest, `.npmrc`, `.env.example`, `opencode.json`, `AGENTS.md`, `CHANGELOG.md`,
+`README.md`, `LICENSE` y `.gitignore`. Los artefactos de distribución creados por este plan —
+`server.json`, `.github/workflows/ci.yml` y `CONTRIBUTING.md` — forman parte del producto
+distribuible y se confirman con él.
+
+**Decisión superada (01:29 UTC), conservada como historial.** Se excluían por decisión expresa
+`.agents/`, `.opencode/`, `templates/` y `PLAN.md`, con el razonamiento de que la herramienta de
+orquestación se quedaba local y el repositorio público documentaba el producto, no esta sesión. Esa
+exclusión ya no rige: quedó revertida el 2026-12-13 a las 02:22 UTC, según lo registrado arriba.
+Se conserva porque el coste aceptado en la reversión —la exposición de todas las ramas— solo se
+entiende frente a la alternativa que se descartó, no como un accidente.
 
 ## 4. Autenticación
 
