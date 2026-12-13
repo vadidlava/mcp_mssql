@@ -1,0 +1,282 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { AppContext } from "../src/core/context";
+import type { ServiceDependencies } from "../src/core/dependencies";
+import { CatalogService } from "../src/features/catalog/service";
+import { ConnectionsService } from "../src/features/connections/service";
+import { DataService } from "../src/features/data/service";
+import { ProcedureService } from "../src/features/data/procedure";
+import { AppError } from "../src/core/errors";
+import { DiagnosticsService } from "../src/features/diagnostics/service";
+import { SecurityService } from "../src/features/security/service";
+import { WriteService } from "../src/features/write/service";
+
+const { readRows } = vi.hoisted(() => ({ readRows: vi.fn() }));
+
+// The services depend on the SqlReader abstraction, not on a module-level
+// function, so the fake replaces the class and keeps the call assertion.
+vi.mock("../src/core/query.js", () => ({
+    SqlReader: class {
+        read = readRows;
+    },
+}));
+
+import { SqlReader } from "../src/core/query";
+
+function makeContext(profile: "readonly" | "full" = "readonly"): AppContext {
+    const spec = {
+        alias: "default",
+        server: "localhost",
+        port: 1433,
+        database: "Demo",
+        auth: { type: "sql", user: "user", password: "secret" },
+        access: profile === "full" ? "readwrite" : "readonly",
+        encrypt: true,
+        trustServerCertificate: false,
+        packetSize: 32768,
+        pool: { max: 10, min: 0, idleTimeoutMillis: 30000 },
+        queryTimeoutMs: 30000,
+        connectTimeoutMs: 15000,
+        maxAffectedRows: 1000,
+        appName: "mssql-mcp",
+    };
+    return {
+        config: {
+            profile,
+            defaultAlias: "default",
+            connections: { default: spec },
+            limits: {
+                maxRows: 500,
+                maxResponseChars: 50000,
+                maxCellChars: 8000,
+                queryTimeoutMs: 30000,
+                maxExportRows: 1000,
+                maxExportBytes: 1024 * 1024,
+                exportTimeoutMs: 10000,
+                maxConcurrentExports: 2,
+                maxMemoryMb: 512,
+                maxAffectedRows: 1000,
+            },
+            export: { directory: ".", retentionHours: 24, csvBom: false },
+            allowedProcedures: ["usp_*"],
+            allowAllProcedures: false,
+            logLevel: "error",
+        },
+        registry: {
+            list: () => [spec],
+            getSpec: () => spec,
+            acquire: vi.fn(),
+            acquireIsolated: vi.fn(),
+        },
+        logger: {
+            debug: vi.fn(),
+            info: vi.fn(),
+            warn: vi.fn(),
+            error: vi.fn(),
+        },
+    } as unknown as AppContext;
+}
+
+function deps(): ServiceDependencies {
+    return { reader: new SqlReader(makeContext()) };
+}
+
+function rowsResult(
+    rows: Array<Record<string, unknown>>,
+    columns = Object.keys(rows[0] ?? {}),
+) {
+    return {
+        alias: "default",
+        database: "Demo",
+        columns,
+        rows,
+        resultSets: [{ columns, rows }],
+        rowsAffected: 0,
+        truncated: false,
+        cellsTruncated: 0,
+        messages: [],
+        elapsedMs: 1,
+    };
+}
+
+describe("feature services own their logic", () => {
+    beforeEach(() => {
+        readRows.mockReset();
+    });
+
+    it("ConnectionsService lists configured aliases", () => {
+        const result = new ConnectionsService(
+            makeContext(),
+            deps(),
+        ).listConnections();
+        expect(result.defaultConnection).toBe("default");
+        expect(result.connections[0]?.alias).toBe("default");
+    });
+
+    it("CatalogService.listSchemas uses its reader and returns rows", async () => {
+        readRows.mockResolvedValue(rowsResult([{ name: "dbo" }]));
+        const result = await new CatalogService(
+            makeContext(),
+            deps(),
+        ).listSchemas({});
+        expect(result.schemas).toEqual([{ name: "dbo" }]);
+        expect(readRows).toHaveBeenCalledOnce();
+    });
+
+    it("CatalogService.findParameters searches the catalog for a parameter", async () => {
+        readRows.mockResolvedValue(
+            rowsResult([
+                {
+                    schema_name: "dbo",
+                    object_name: "usp_example",
+                    parameter_name: "@id",
+                },
+            ]),
+        );
+        const result = await new CatalogService(
+            makeContext(),
+            deps(),
+        ).findParameters({ pattern: "id" });
+        expect(result.parameters).toHaveLength(1);
+        const params = readRows.mock.calls[0]?.[3] as Record<string, unknown>;
+        expect(params.pattern).toBe("%id%");
+    });
+
+    it("CatalogService.findParameters accepts objectName without pattern and ignores a leading @", async () => {
+        readRows.mockResolvedValue(rowsResult([{ parameter_name: "@id" }]));
+        const service = new CatalogService(makeContext(), deps());
+        await service.findParameters({ objectName: "usp_example" });
+        const first = readRows.mock.calls[0]?.[3] as Record<string, unknown>;
+        expect(first.pattern).toBeNull();
+        expect(first.objectName).toBe("%usp_example%");
+
+        readRows.mockClear();
+        await service.findParameters({ pattern: "@id" });
+        const second = readRows.mock.calls[0]?.[3] as Record<string, unknown>;
+        expect(second.pattern).toBe("%id%");
+    });
+
+    it("CatalogService.findParameters requires at least one filter", async () => {
+        await expect(
+            new CatalogService(makeContext(), deps()).findParameters({}),
+        ).rejects.toThrow(/at least one filter/);
+    });
+
+    it("CatalogService.listObjects attaches signatures in one extra read", async () => {
+        readRows
+            .mockResolvedValueOnce(
+                rowsResult([
+                    { object_id: 42, schema_name: "dbo", name: "usp_example" },
+                ]),
+            )
+            .mockResolvedValueOnce(
+                rowsResult([
+                    {
+                        object_id: 42,
+                        parameter_id: 1,
+                        name: "@id",
+                        data_type: "int",
+                    },
+                ]),
+            );
+        const result = await new CatalogService(
+            makeContext(),
+            deps(),
+        ).listObjects({ signature: true, limit: 1 });
+        expect(readRows).toHaveBeenCalledTimes(2);
+        expect(result.objects[0]?.parameterCount).toBe(1);
+        expect(result.objects[0]?.parameters).toEqual([
+            { parameter_id: 1, name: "@id", data_type: "int" },
+        ]);
+    });
+
+    it("DataService.queryRun applies the read-only guard", async () => {
+        readRows.mockResolvedValue(rowsResult([{ a: 1 }]));
+        const context = makeContext();
+        const serviceDeps = deps();
+        const catalog = new CatalogService(context, serviceDeps);
+        const result = await new DataService(
+            context,
+            serviceDeps,
+            catalog,
+        ).queryRun({ sql: "SELECT 1 AS a" });
+        expect(result.rowCount).toBe(1);
+        expect(result.multipleResultSets).toBeUndefined();
+    });
+
+    it("DiagnosticsService.serverInfo reads server properties", async () => {
+        readRows.mockResolvedValue(rowsResult([{ edition: "Developer" }]));
+        const result = await new DiagnosticsService(
+            makeContext(),
+            deps(),
+        ).serverInfo({});
+        expect(result.server.edition).toBe("Developer");
+    });
+
+    it("SecurityService.securityAudit reads the requested scope", async () => {
+        readRows.mockResolvedValue(rowsResult([{ name: "sa" }]));
+        const result = await new SecurityService(
+            makeContext(),
+            deps(),
+        ).securityAudit({ scope: "logins" });
+        expect(result.scope).toBe("logins");
+        expect(result.rows).toEqual([{ name: "sa" }]);
+    });
+
+    it("WriteService.executeSql asks for confirmation before any write", async () => {
+        const result = await new WriteService(
+            makeContext("full"),
+            deps(),
+        ).executeSql({
+            sql: "DELETE FROM dbo.T",
+        });
+        expect(result).toMatchObject({
+            executed: false,
+            confirmationRequired: true,
+        });
+        expect(readRows).not.toHaveBeenCalled();
+    });
+
+    it("ProcedureService denies xp_ procedures before checking the database name", async () => {
+        const service = new ProcedureService(makeContext(), deps());
+        await expect(
+            service.execute({ procedure: "master.dbo.xp_cmdshell" }),
+        ).rejects.toMatchObject({
+            code: "PERMISSION_DENIED",
+        });
+        await expect(
+            service.execute({ procedure: "dbo.xp_cmdshell" }),
+        ).rejects.toMatchObject({
+            code: "PERMISSION_DENIED",
+        });
+    });
+
+    it("ProcedureService rejects procedures outside the allow-list", async () => {
+        const service = new ProcedureService(makeContext(), deps());
+        await expect(
+            service.execute({ procedure: "dbo.other_procedure" }),
+        ).rejects.toMatchObject({
+            code: "PERMISSION_DENIED",
+        });
+    });
+
+    it("ProcedureService skips the allow-list when MSSQL_MCP_ALLOW_ALL_PROCEDURES is set, but keeps the denylist", async () => {
+        const context = makeContext();
+        context.config.allowAllProcedures = true;
+        context.registry.acquireIsolated = vi
+            .fn()
+            .mockRejectedValue(
+                new AppError("CONNECTION_ERROR", "reached pool"),
+            );
+        const service = new ProcedureService(context, deps());
+        await expect(
+            service.execute({ procedure: "dbo.other_procedure" }),
+        ).rejects.toMatchObject({
+            code: "CONNECTION_ERROR",
+        });
+        await expect(
+            service.execute({ procedure: "master.dbo.xp_cmdshell" }),
+        ).rejects.toMatchObject({
+            code: "PERMISSION_DENIED",
+        });
+    });
+});

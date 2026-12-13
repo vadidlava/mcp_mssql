@@ -1,0 +1,53 @@
+{
+    "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+    "name": "io.github.vadidlava/mssql-mcp",
+    "description": "MCP server for Microsoft SQL Server with catalog, data, diagnostics and controlled write access",
+    "version": "0.1.1",
+    "repository": {
+        "url": "https://github.com/vadidlava/mcp_mssql",
+        "source": "github"
+    },
+    "packages": [
+        {
+            "registryType": "npm",
+            "identifier": "@vadidlava/mssql-mcp",
+            "version": "0.1.1",
+            "transport": {
+                "type": "stdio"
+            },
+            "environmentVariables": [
+                {
+                    "name": "MSSQL_SERVER",
+                    "description": "SQL Server host or named instance. Required: the server refuses to start without it.",
+                    "isRequired": true
+                },
+                {
+                    "name": "MSSQL_DATABASE",
+                    "description": "Database to use for the default connection. Required: the server refuses to start without it.",
+                    "isRequired": true
+                },
+                {
+                    "name": "MSSQL_USER",
+                    "description": "SQL authentication login. Required when using SQL authentication, the default; do not set it when Windows authentication is enabled with MSSQL_WINDOWS_AUTH=true or MSSQL_AUTH=windows.",
+                    "isRequired": false
+                },
+                {
+                    "name": "MSSQL_PASSWORD",
+                    "description": "Password for the SQL authentication login. Required when using SQL authentication, the default; not needed when Windows authentication is enabled.",
+                    "isRequired": false,
+                    "isSecret": true
+                },
+                {
+                    "name": "MSSQL_WINDOWS_AUTH",
+                    "description": "Set to true to use Windows authentication instead of SQL credentials. Requires the optional msnodesqlv8 native package and an installed ODBC driver. Default: false.",
+                    "isRequired": false
+                },
+                {
+                    "name": "MSSQL_ACCESS",
+                    "description": "Connection access mode: readonly (default) rejects all writes; readwrite allows writes when the profile is full and the call confirms.",
+                    "isRequired": false
+                }
+            ]
+        }
+    ]
+}
