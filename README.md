@@ -26,10 +26,9 @@ any other MCP host — starts the server process and talks to it.
 ## Use it from a client (harness mode)
 
 Your client starts the server as a local process and passes the environment shown below. The
-published form is `npx @vadidlava/mssql-mcp` (the blocks below add `-y` to skip the install prompt);
-**it is not published yet**, so until it is, use the local checkout described in
-[Run it locally](#run-it-locally) and replace the `npx` command with the built entry point. Each
-block below uses the same six variables.
+published form is `npx @vadidlava/mssql-mcp` (the blocks below add `-y` to skip the install
+prompt); `npx` downloads the package from npm on first use. Each block below uses the same six
+variables.
 
 ### OpenCode
 
@@ -212,8 +211,8 @@ The process speaks MCP over `stdin`/`stdout` and writes its logs to `stderr`; it
 server. Starting it by hand does not give you a prompt: it waits for a client to send MCP messages,
 and it exits when the input stream closes.
 
-Until the package is published, this local build is the way to use the client blocks above. Keep the
-same six variables and change the launch command:
+This local build is the alternative when you are working on the package itself, or when `npx` is
+not available. Keep the same six variables and change the launch command:
 
 ```json
 "command": "node",

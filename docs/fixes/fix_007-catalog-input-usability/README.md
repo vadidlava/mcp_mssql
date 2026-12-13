@@ -2,7 +2,7 @@
 
 > **fix_007** · Issue original: observaciones de la sesión de testing · **Prioridad:** P3
 > (no impide operar; cada caso tiene una invocación válida) · **Proyecto:** `<repo>`
-> **Estado:** verificado · Reportado 2026-11-10 · Corregido 2026-11-10 · Verificado 2026-11-10 · Release —
+> **Estado:** cerrado · Reportado 2026-11-10 · Corregido 2026-11-10 · Verificado 2026-11-10 · Release v0.1.2
 > **Verificación:** `npm test` 18 archivos / 152 tests · `npm run test:integration` 11 tests ·
 > `npm run qa:live` 20/20 · en vivo, listar por `objectName`, `contains:false` con `@` y
 > `object_describe` con `schema.name`.

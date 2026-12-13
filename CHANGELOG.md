@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-13
+
 ### Added
 
 - npm distribution identity `@vadidlava/mssql-mcp`, installed with `npx @vadidlava/mssql-mcp`;
@@ -13,7 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   `publishConfig.access: public` and a `prepack` build step, and the binary stays `mssql-mcp`.
 - `server.json`: MCP Registry manifest for `io.github.vadidlava/mssql-mcp`, with the npm package,
   exact version, stdio transport and the required `MSSQL_*` variables (`MSSQL_PASSWORD` marked as a
-  secret). Prepared, not published.
+  secret).
 - `.github/workflows/ci.yml`: GitHub Actions `ci` job on Node.js 22 that runs `npm ci`,
   `npm run typecheck`, `npm run format:check`, `npm test` and `npm run build` on pushes and pull
   requests to `develop` and `main`.
@@ -27,11 +29,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 
 - `docs/README.md` and `docs/guides/INSTALLATION.md` document the `npx` path and the supported
-  harnesses with OS-neutral commands, and mark the deprecated VS Code format.
+  harnesses with OS-neutral commands; `docs/README.md` also marks the deprecated VS Code format.
 - `AGENTS.md` §7 now records the measured repository state: the lockfile and `opencode.json` exist,
   and `npm test` passes.
 - Prettier (4-space indentation) applied to `src/`, `test/` and `scripts/`, so `npm run
   format:check` exits 0 without a semantic change.
+- `docs/process/BRANCHING.md`: the release steps now describe the flow the remote permits — the
+  version bump is prepared in `develop`, and the tag is created on `main` after the merge.
+
+### Fixed
+
+- `fix_006` and `fix_007`: `procedure_exec` with two or more parameters, and tolerant catalog
+  inputs. Both were verified in November 2026 and are closed by this release's tag.
 
 ## [0.1.1] - 2026-11-10
 

@@ -12,8 +12,8 @@ fix, para conservar el orden y el histórico aunque el repo cambie de forma.
 | [fix_003](fix_003-i11-security-audit-logins/)      | I-11  | `security_audit {scope:"logins"}` falla siempre                      | P2   | CERRADO    | 2026-10-29 | 2026-11-10 | v0.1.0  |
 | [fix_004](fix_004-i12-performance-report-waits/)   | I-12  | `performance_report {report:"waits"}` falla siempre                  | P2   | CERRADO    | 2026-10-29 | 2026-11-10 | v0.1.0  |
 | [fix_005](fix_005-i13-timeout-classification/)     | I-13  | `timeoutMs` mínimo devuelve `QUERY_ERROR` en vez de `TIMEOUT`        | P3   | CERRADO    | 2026-10-29 | 2026-11-10 | v0.1.0  |
-| [fix_006](fix_006-procedure-exec-multiple-params/) | —     | `procedure_exec` falla con dos o más parámetros                      | P1   | verificado | 2026-11-10 | 2026-11-10 | —       |
-| [fix_007](fix_007-catalog-input-usability/)        | —     | Entradas de catálogo poco tolerantes (`pattern`, `@`, `schema.name`) | P3   | verificado | 2026-11-10 | 2026-11-10 | —       |
+| [fix_006](fix_006-procedure-exec-multiple-params/) | —     | `procedure_exec` falla con dos o más parámetros                      | P1   | CERRADO    | 2026-11-10 | 2026-11-10 | v0.1.2  |
+| [fix_007](fix_007-catalog-input-usability/)        | —     | Entradas de catálogo poco tolerantes (`pattern`, `@`, `schema.name`) | P3   | CERRADO    | 2026-11-10 | 2026-11-10 | v0.1.2  |
 
 Próximo número libre: **`fix_008`**.
 

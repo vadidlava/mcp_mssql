@@ -1,5 +1,5 @@
 ---
-description: Ejecuta operaciones de Git que requieren shell y no están cubiertas por el coder ni el tester — comprobar ramas y el índice, crear y publicar la rama `develop`, y sacar del índice un artefacto del sistema operativo — con una lista blanca de comandos y prohibición absoluta de escribir en `main`.
+description: Ejecuta operaciones de Git que requieren shell y no están cubiertas por el coder ni el tester — comprobar ramas y el índice, mostrar el diff del árbol de trabajo, crear y publicar la rama `develop`, crear una etiqueta anotada de release y sacar del índice un artefacto del sistema operativo — con una lista blanca de comandos y prohibición absoluta de escribir en `main`.
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash
 steps: 12
@@ -21,6 +21,12 @@ permissions:
     effect: allow
   - action: shell
     resource: "git log *"
+    effect: allow
+  - action: shell
+    resource: "git diff --stat *"
+    effect: allow
+  - action: shell
+    resource: "git diff *"
     effect: allow
   - action: shell
     resource: "git checkout -b develop main *"
@@ -95,6 +101,12 @@ permissions:
     resource: "git fetch origin *"
     effect: allow
   - action: shell
+    resource: "git tag -a v0.1.2 -m *"
+    effect: allow
+  - action: shell
+    resource: "git push origin refs/tags/v0.1.2 *"
+    effect: allow
+  - action: shell
     resource: "git push --force-with-lease=refs/heads/develop:bf6132157af7ccc3a0e0dccb9fc946db04b27f39 origin develop *"
     effect: allow
   - action: shell
@@ -139,8 +151,17 @@ Reglas:
   candidato remoto exacto, y nunca sobre `main`. `main` está protegida
   en el remoto: cualquier push que la mencione está denegado, también
   combinado con este permiso.
+- Puedes crear y publicar una etiqueta anotada solo con
+  `git tag -a v0.1.2 -m <mensaje>` y `git push origin refs/tags/v0.1.2`,
+  solo sobre el SHA que el encargo entregue y solo cuando lo pida
+  expresamente. La etiqueta apunta a un commit ya presente en el remoto,
+  así que no escribe en `main`. Nunca etiquetas por iniciativa propia ni
+  mueves una etiqueta ya publicada.
 - No toques archivos del árbol de trabajo; `git rm --cached` solo se usa
   sobre `.DS_Store` y solo si el encargo lo pide.
+- Puedes mostrar el diff con `git diff` y `git diff --stat`, y solo para
+  informar: no lo aplicas, no lo reviertes y no modificas nada con él. Es
+  evidencia para el revisor, que no tiene shell.
 - No interpretes: eres evidencia, no juicio. Reporta el código de salida
   y la salida literal.
 

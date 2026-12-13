@@ -73,6 +73,11 @@
 - **Third commit `bf61321`** on `develop`, verified by reading `.git/refs/heads/develop`: seven files, 36 insertions, 17 deletions; `main` still `d9a6b9c`; tree clean. `develop` now carries three commits: import, closing corrections, functional corrections.
 - **What the functional axis established:** 20 claims checked with file:line; 15 sustained by code or unit tests, 5 false or unsupported and now corrected. **What it did not establish:** nothing was executed against a live SQL Server — the integration suite remains opt-in and unrun, so catalogue behaviour, real rollback, negotiated TLS, elicitation with a real client and secret non-leakage in live errors remain **not verified on this machine**.
 - **Product decision left open, not the orchestrator's:** `procedure_exec` *detects* a procedure that commits instead of *preventing* it. Whether that containment is strong enough is a product decision; today the README says exactly what happens, and recommends a least-privilege read-only login.
+- **Published history rewritten, 2026-12-13 08:56 UTC.** The user discovered that `develop` had been pushed (by them or their editor) while the closing report still said "nothing is published" — a false statement the orchestrator should have checked before making. The published branch carried three commits authored and committed by a work address, linked to another GitHub account (`IdeasIndustry`, id 107659791). The user authorised rewriting the published branch; the address is their own and they chose the GitHub noreply address instead.
+  - **What was verified against the GitHub API afterwards, not from the role's report:** `develop` = `c28864259f0ea6a2699855592845d2653a6312fb`; `main` = `d9a6b9c2a775542082ce7e697794cad843584de6`, untouched and protected; every commit on `develop` (six) now has `352087284+vadidlava@users.noreply.github.com` as author and committer, each resolving to the `vadidlava` account; no commit on `develop` carries the work email.
+  - **Caveat stated honestly:** a force-push removes the reference, not the objects. The old commits (`2705759`, `1193466`, `bf61321`) may remain reachable by direct SHA until GitHub garbage-collects them. Removing the email completely from those objects is not possible without deleting the repository.
+  - **Two permission defects of the orchestrator, both caught by execution:** the first force rule allowed `--force-with-lease` with a space while the command used `--force-with-lease=refs/...:sha`; the second attempt was denied, not silently bypassed. The rule now pins the lease value itself, so it works for one remote state only.
+  - **`main` still carries the user's personal address** as the author of the initial commit. It is their own, already public since 2026-12-07, and rewriting it would need a force-push to a protected branch. Left as is, by the user's decision.
 
 ## 1. Objective
 
@@ -445,6 +450,16 @@ Origin: adopted from the repository's own [branch and release policy](docs/proce
 
 Rules of this mapping: each PLAN.md section 4 step names its stage; a silent deviation is a failure and needs the user's agreement for that task; the periodic evaluation reviews this mapping with the user and every amendment raises the version. Opening a defect follows the register's own convention and adds no gate. Version 1 is a proposal, recorded here only; it enters the per-project file after the mechanical validation, the architect's content validation and the user's approval.
 
+### Stage 5 — release 0.1.2, declared-scope green light, 2026-12-13 01:34 UTC
+
+- **Verdict: APROBADO CON ALCANCE DECLARADO. No veto.** Session `ses_d9315c6c0ffeT920HRz5aO1GGX`, driven by the brief validated at 01:26 UTC (`OK: 6 verifiable items, 2 citations verified`, exit 0).
+- **Axis named.** Knowledge: the release area only, plus the workflow and policy files it read; the code panorama remains the record of 2026-12-12. Modification: **12 paths** — the ten of §14.4.1, `docs/process/BRANCHING.md:22` and `AGENTS.md` §7 — none under `src/`, `test/` or `scripts/`; `dist/` absent, confirmed by glob.
+- **What it verified itself, not by taking the plan's word:** the five version fields (`package.json:4`, `server.json:5,14`, `package-lock.json:3,9`); the stale lock name (`package-lock.json:2,8`); the six unpublished sentences, with a grep that found **no seventh**; the three tarball examples; the two unreleased fixes and their header lines; `prepack` at `package.json:38`; the shebang at `src/index.ts:1`; that `BRANCHING.md:22` contradicts both its own `:7` and ruleset 28981582, and that the proposed correction aligns the text without changing any rule; and that the release contradicts none of the distribution decision's four recorded points — identity, first-commit scope, credentials, lockfile.
+- **Findings, all defects of the orchestrator's composition, none architectural:** D-1 §14.4.1 says "ten files" while the authorised `BRANCHING.md` edit is an eleventh; D-2 item 2 assigns `npm install --package-lock-only` to the coder although `coder.md:6-9` denies all shell, so the hand-edit fallback is the only executable route; N-1 the decision note's "No se ha publicado nada" becomes false after publication and AC-2 does not cover it; N-2 AC-6 silently depends on the user choosing *merge commit* while squash and rebase are allowed.
+- **Blind zones it declared:** the npm registry, the GitHub ruleset, tags and commit diffs, and the live `gitHead`. The orchestrator covered them against the API instead, and §14.3 records that evidence separately.
+- **Condition attached:** literal command output before steps 9 to 11.
+- **Superseded the same day, 01:38 UTC:** the user authorised adding `.github/workflows/publish.yml` to this release. The modification scope grows from 12 to 14 paths, so under `docs/process/WORKFLOW.md:29` this green light no longer covers it and the architect re-issues before any new file is touched. The findings above are corrected in §14.11 regardless.
+
 ## 10. Resumable state
 
 - Task state: blocked — updated: 2026-12-12 19:46 UTC — next step: obtain authorized independent validation for the initial record and unblock validation of the first tester brief.
@@ -737,3 +752,316 @@ Appended to §6: `npm pack --dry-run`, `git ls-files`, `git branch --list`, `git
 - `develop`: `git push origin --delete develop`, valid while no release merged from it.
 - File changes: every edited file is tracked, so `git checkout -- <path>` restores it; new files are deleted by `maintainer` or left untracked.
 - No step in this plan writes to npm, to the registry, or to `main`.
+
+## 14. Plan — release 0.1.2 and npm publication
+
+**Status: draft — awaiting the user's approval (stage 4).** Version chosen by the user on 2026-12-13: **0.1.2**, on the reasoning that since 0.1.1 not one line of behaviour changed — only formatting, documentation and packaging.
+
+### 14.1 Objective
+
+Publish `@vadidlava/mssql-mcp@0.1.2` to npm from a tagged `main`, with the repository's own release policy satisfied, and leave every document telling the truth about what is on the registry.
+
+### 14.2 Non-goals
+
+- No change to `src/`, `test/` or `scripts/`: the published artifact is the code already verified at commit `c288642`.
+- No change to `.github/workflows/ci.yml`, to the package identity, or to `server.json`'s schema.
+- No MCP Registry publication inside this plan: it depends on the npm package existing and is a separate step, owned by the user.
+
+### 14.3 Evidence (measured 2026-12-13 00:50–01:05 UTC, not from memory)
+
+| Fact | Evidence |
+|---|---|
+| `@vadidlava/mssql-mcp` is unclaimed | `GET registry.npmjs.org/@vadidlava%2fmssql-mcp` → **404** |
+| No package exists under the `@vadidlava` scope | registry search `scope:vadidlava` → `{"total":0}` |
+| `develop` is 6 commits ahead of `main`, 0 behind | GitHub compare `main...develop` → `status: ahead, ahead_by: 6, behind_by: 0` |
+| No tag exists in the repository | `GET /repos/vadidlava/mcp_mssql/tags` → `[]` |
+| `main` cannot be pushed to; a PR is mandatory | ruleset `28981582` "Protect default branch", `enforcement: active`, rules `deletion`, `non_fast_forward`, `pull_request` (merge, squash, rebase allowed) |
+| Version `0.1.1` lives in 5 JSON fields | `package.json:4`; `server.json:5,14`; `package-lock.json:3,9` |
+| The lockfile still carries the old package name | `package-lock.json:2,8` → `"name": "mssql-mcp"` |
+| Six sentences claim the package is not published | `README.md:30`; `docs/README.md:101,337`; `docs/guides/INSTALLATION.md:194,233`; `CHANGELOG.md:16` |
+| Three examples name the 0.1.1 tarball | `docs/guides/INSTALLATION.md:221,226`; `docs/README.md:96` |
+| `fix_006` and `fix_007` are verified but unreleased | `docs/fixes/README.md:15,16`; headers at `docs/fixes/fix_006-procedure-exec-multiple-params/README.md:5` and `docs/fixes/fix_007-catalog-input-usability/README.md:5` |
+| The defect index and the headers must move together | `docs/fixes/README.md:42` defines `cerrado` as verified **and** published in a tag; `test/fix-reports.test.ts:37-46` enforces that a header exists |
+| `dist/` is not on disk; it is built at publish time | no `dist/*.js`; `package.json:38` `prepack: npm run build` |
+| The bin has a shebang | `src/index.ts:1` |
+| The release policy assumes commits straight to `main` | `docs/process/BRANCHING.md:22` "On `main`: bump `package.json`…" — impossible under ruleset 28981582 |
+
+### 14.4 Steps — each names its workflow stage and its owner
+
+| # | Stage | Owner | Action |
+|---|---|---|---|
+| 1 | 3 → 4 | Orchestrator → **User** | This plan; the user approves or edits it |
+| 2 | 5 | Architect | Panorama and green light for the declared scope: 10 documentation and manifest files, no code |
+| 3 | 6 | Technical-lead | Assignment proposal: role, reason and risk per step |
+| 4 | 7 | Coder | The ten file edits in §14.4.1 |
+| 5 | 8 | Tester | The six commands in §14.6, literal output |
+| 6 | 9 | Reviewer | The diff against §14.5 |
+| 7 | 10 | Architect | Conformance against the approved panorama |
+| 8 | 11 | Git-ops | Commit and push `develop` (extends its whitelist, §14.9) |
+| 9 | 11 | **User** | PR `develop` → `main` and **merge commit** in GitHub |
+| 10 | 11 | **User** | `npm publish` from `main` |
+| 11 | 11 | Git-ops | Annotated tag `v0.1.2` on the `main` SHA and push of that tag |
+| 12 | 11 | Tester | Post-publication verification, §14.6.2 |
+| 13 | 11 | Coder → Git-ops | Record the published state in `AGENTS.md` §7 and commit it on `develop` |
+| 14 | 11 | Orchestrator → **User** | Report; `PLAN.md` §10 and §11 |
+
+**14.4.1 — The ten files, exactly**
+
+1. `package.json:4` — `"version": "0.1.2"`.
+2. `package-lock.json:2,3,8,9` — `name` → `@vadidlava/mssql-mcp` (both occurrences) and `version` → `0.1.2` (both). Method fixed in advance: run `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`; if the diff exceeds those four fields, revert the file and edit only them, then prove with `npm ci --dry-run` (exit 0).
+3. `server.json:5,14` — `"version": "0.1.2"`.
+4. `CHANGELOG.md` — a new empty `## [Unreleased]` above, and `## [Unreleased]` at line 7 becomes `## [0.1.2] - 2026-12-13`; the "Prepared, not published" clause at `:16` is removed.
+5. `README.md:28-32` — `npx` becomes the primary path; the "it is not published yet" clause goes.
+6. `docs/README.md:96,101,337` — tarball example → 0.1.2; both unpublished clauses removed.
+7. `docs/guides/INSTALLATION.md:193-196,221,226,232-235` — same two corrections, plus both tarball examples → 0.1.2.
+8. `docs/fixes/README.md:15,16` — `verificado` → `CERRADO`, `Release` → `v0.1.2`.
+9. `docs/fixes/fix_006-procedure-exec-multiple-params/README.md:5` — `Estado: verificado` → `Estado: cerrado`, `Release —` → `Release v0.1.2`.
+10. `docs/fixes/fix_007-catalog-input-usability/README.md:5` — the same.
+
+**14.4.2 — Declared deviation, for the user to accept with the plan**
+
+`docs/process/BRANCHING.md:22` puts the version bump and the changelog **on `main`**. Ruleset 28981582 makes a direct push to `main` impossible, so the bump is prepared in `develop` and arrives through the release PR; the tag is created on `main` afterwards. The same edit corrects `BRANCHING.md:22` to describe what the remote actually permits, so the document stops contradicting its own repository. Approving this plan approves that correction.
+
+### 14.5 Acceptance criteria
+
+- AC-1: `0.1.2` is the version in `package.json`, `package-lock.json`, `server.json` (both fields) and the `CHANGELOG` heading; no `0.1.1` remains anywhere as the current version.
+- AC-2: no sentence in `README.md`, `docs/README.md`, `docs/guides/INSTALLATION.md` or `CHANGELOG.md` says the package is not published.
+- AC-3: the three tarball examples name `vadidlava-mssql-mcp-0.1.2.tgz`.
+- AC-4: `fix_006` and `fix_007` are `CERRADO` in the index and `cerrado` in their headers, with `Release v0.1.2`.
+- AC-5: `typecheck`, `format:check`, `test`, `build` and `pack --dry-run` all exit 0, and the dry run reports version 0.1.2, 106 files and `dist/index.js`.
+- AC-6: `main` after the merge contains `develop`'s six commits unrewritten (`git merge-base --is-ancestor c288642 origin/main` exit 0) plus at most one release commit and one merge commit.
+- AC-7: tag `v0.1.2` points at the `main` commit that npm records as `gitHead`.
+- AC-8: `npm view @vadidlava/mssql-mcp version` returns `0.1.2`, and `npx -y @vadidlava/mssql-mcp` with no configuration reaches the server's own `CONFIG_ERROR` instead of failing to resolve.
+
+### 14.6 Verification commands
+
+**14.6.1 — before the commit (tester, stage 8)**
+
+```
+npm ci
+npm run typecheck
+npm run format:check
+npm test
+npm run build
+npm pack --dry-run
+```
+
+`npm ci` is included because the lockfile changes; it proves the edited lock still resolves.
+
+**14.6.2 — after publication (tester, stage 12)**
+
+```
+npm view @vadidlava/mssql-mcp version dist-tags.latest gitHead
+npx -y @vadidlava/mssql-mcp
+```
+
+The second command is expected to exit non-zero with the server's own `CONFIG_ERROR` about `MSSQL_SERVER`; that is the proof the published bin runs. Any other failure — resolution, permission, syntax — is a failed publication.
+
+### 14.7 Risks
+
+- **The publish is irreversible.** A published version can be deprecated but never replaced; a defect found after it needs 0.1.3. Mitigation: the artifact is verified at commit `c288642` already, and the ten edits touch no executable file.
+- **The window between merge and publish.** The repository claims the package is published while npm still has nothing, for the minutes between step 9 and step 10. Accepted and stated: the words become true at step 10, and if step 10 fails the release commit is reverted rather than left lying.
+- **`cerrado` before the tag exists.** `docs/fixes/README.md:42` defines `cerrado` as published in a tag; the index moves at the release commit and the tag lands at step 11. Accepted for the same minutes, under the same rule: if the release aborts, items 8–10 are reverted with the rest.
+- **The lockfile is edited by hand if npm rewrites too much.** Mitigated by the fixed method in §14.4.1 and by `npm ci` in §14.6.1.
+- **`main` protection blocks the merge if the ruleset demands approvals.** The ruleset requires a PR with `required_approving_review_count: 0`, so a self-merge succeeds; if GitHub refuses, the user is told at that step, not after.
+
+### 14.8 Rollback
+
+- Before step 9: `git push origin --delete develop` is not needed; `git revert <release-commit>` on `develop`, then push.
+- After step 9, before step 10: `main` has no published artifact, so reverting the merge PR restores it; the tag is not created yet.
+- After step 10: nothing published can be unpublished usefully; the correction is `0.1.3`. `npm unpublish` is not used.
+- Tag pushed in error: `git push origin :refs/tags/v0.1.2` and re-tag, only if `npm view` shows no 0.1.2 — otherwise the tag is the record of what shipped and stays.
+
+### 14.9 What the user does, and why no role can
+
+- `npm whoami` before anything: it must print `vadidlava`, or the `@vadidlava` scope is not ours to publish.
+- `npm login` if the session is not authenticated; if 2FA is on, npm asks for the code at publish time.
+- The PR merge in GitHub: ruleset 28981582 forbids any other route.
+- `npm publish --access public` from `main`: the credential is the user's, and no role holds credentials by design.
+- Two permission changes are needed by this plan and are approved together with it: `git-ops` gains `git tag -a v0.1.2 -m <message>` and `git push origin refs/tags/v0.1.2`, and nothing more.
+
+**Task state: in progress — updated: 2026-12-13 01:10 UTC — next step: the user approves §14, then the architect's green light (stage 5) and the technical lead's assignment (stage 6) before any file is touched.**
+
+### 14.10 Approval and permission change, 2026-12-13 01:20 UTC
+
+- **The user approved §14 in full**, including the correction of `docs/process/BRANCHING.md:22` and the minimal widening of `git-ops`. The deviation in §14.4.2 is therefore authorised, not silently taken.
+- **`git-ops` widened and read back by the orchestrator**, against exactly what was approved and nothing more: two `allow` rules added — `git tag -a v0.1.2 -m *` and `git push origin refs/tags/v0.1.2 *` — plus one prose bullet describing them and one word in the `description`. The deny that blocks any push naming `main` stays last, so it still wins when it matches; the tag push does not contain that word and is not caught by it.
+- **Why the tag does not touch `main`:** the tag is created on an already-published SHA and pushed as `refs/tags/...`, never as a branch. The ruleset's `non_fast_forward` and `pull_request` rules govern branch refs; this creates no new commit on `main`.
+- **Order confirmed for the record:** stage 5 (architect) precedes stage 6 (technical lead), whose input is the plan *and* the green light, per `docs/process/WORKFLOW.md:19`.
+
+**Task state: in progress — updated: 2026-12-13 01:20 UTC — next step: stage 5, the architect's green light on the declared scope; the brief goes to the tester for mechanical validation first.**
+
+### 14.11 Amendment — publication from GitHub, and the architect's findings
+
+**Authorised by the user, 2026-12-13 01:38 UTC:** adding `.github/workflows/publish.yml` to this release, so that releases **after** 0.1.2 publish from GitHub Actions with trusted publishing. Modification scope becomes **14 paths**: the eleven of §14.4.1 (as corrected by D-1), `AGENTS.md` §7, the workflow, and the dated addendum to the decision note. The architect re-issues before any new file is touched.
+
+**D-1 — the correct file list.** §14.4.1 is headed "the ten files, exactly" and lists ten, but `docs/process/BRANCHING.md:22` — authorised at `:813` and `:877` — is an eleventh and is missing from the list. Rows stand; the count and the list are corrected here: ten + `BRANCHING.md` + `AGENTS.md` §7 + `.github/workflows/publish.yml` + the decision-note addendum = **14**.
+
+**D-2 — the lockfile is hand-edited, because the coder has no shell.** `coder.md:6-9` denies every shell action, so §14.4.1 item 2's `npm install --package-lock-only` cannot run in any role: the decision record at `docs/decisions/DECISION-DISTRIBUCION-2026-12-13.md:70-71` already says `npm install` was run by nobody. The coder edits exactly four metadata fields (`package-lock.json:2,3,8,9`) and nothing else; the proof that the lock still agrees with the manifest is `npm ci` in §14.6.1, run by the tester. **No `npm install` runs anywhere in this release.**
+
+**N-1 — the decision note after publication.** `docs/decisions/DECISION-DISTRIBUCION-2026-12-13.md:5` states that nothing has been published. It is a dated record of a decision taken that day, so its text is not rewritten; step 14 **appends** a dated note recording that 0.1.2 is on the registry, with the registry version and the tag. AC-2 is amended to include it. Leaving a public decision note asserting the opposite of the registry is the same document-versus-reality drift recorded as FC-22.
+
+**N-2 — the merge method is a risk, not an assumption.** Squash collapses the six commits into one and rebase rewrites their SHAs; either destroys the noreply identity work of 2026-12-13 and fails AC-6. The user must choose **Create a merge commit**. Added to §14.7.
+
+**14.11.1 — the workflow, specified**
+
+Path `.github/workflows/publish.yml`; triggers on annotated tags `v*`; no secret, no token:
+
+```yaml
+name: publish
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  id-token: write        # OIDC, required for trusted publishing
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Tag must match the manifest version
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - name: Tag must be on main
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Skip a version already on the registry
+        id: check
+        run: |
+          if npm view "@vadidlava/mssql-mcp@$(node -p "require('./package.json').version")" version >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish with OIDC
+        if: steps.check.outputs.published == 'false'
+        run: npm publish
+```
+
+Why each guard exists, in one line each: `id-token: write` is the only thing that turns the run into an OIDC publish, per npm's own docs; the version guard stops a tag from publishing a version nobody asked for; the ancestor guard stops a tag on `develop` from shipping unmerged work; the skip guard makes the `v0.1.2` tag harmless after the manual publish, so the release does not end with a red run for doing the right thing.
+
+**14.11.2 — sequencing, superseding §14.4 steps 9 to 12**
+
+npm's own documentation for `npm trust` lists **"Package must exist"** among its prerequisites, and the web route requires the package's settings page. **A first publication therefore cannot come from GitHub.** Steps 9 to 14:
+
+| # | Owner | Action |
+|---|---|---|
+| 9 | User | PR `develop` → `main`, **merge commit** |
+| 10 | User | `npm publish --access public` from `main`; 2FA at the prompt. This creates 0.1.2 |
+| 11 | Git-ops | Annotated tag `v0.1.2` on the `main` SHA, pushed. The workflow runs, sees 0.1.2 already published, and exits cleanly |
+| 12 | Tester | §14.6.2, against the registry |
+| 13 | **Deferred by necessity** | The trusted publisher is configured **at the next release**, not now: npm expires an unvalidated configuration after **2 days**, so configuring it today without a 0.1.3 in sight would waste it |
+| 14 | Coder → Git-ops | `AGENTS.md` §7 and the dated addendum to the decision note; commit on `develop` |
+
+**14.11.3 — amended and added acceptance criteria**
+
+- **AC-2 (amended):** no sentence in `README.md`, `docs/README.md`, `docs/guides/INSTALLATION.md`, `CHANGELOG.md` or `docs/decisions/DECISION-DISTRIBUCION-2026-12-13.md` says the package is not published, after step 14.
+- **AC-9:** `.github/workflows/publish.yml` exists, triggers on `v*` tags, declares `id-token: write`, runs `npm ci`, `typecheck` and `test` before publishing, and publishes with **no token and no secret**.
+- **AC-10:** the workflow fails on a tag that does not equal `package.json`'s version, and on a tag whose commit is not an ancestor of `origin/main`.
+- **AC-11:** it does not publish a version already on the registry, so the `v0.1.2` tag leaves a green run that publishes nothing.
+- **AC-12:** no credential, token or secret appears in any file of this release; `git grep` over the diff finds none.
+
+**14.11.4 — risks added to §14.7**
+
+- **The workflow's publish path is unexercised until 0.1.3.** Only the skip path runs in this release. Said here rather than discovered later.
+- **The 2-day expiry** makes an early trusted-publisher configuration a trap; hence step 13.
+- **Squash or rebase** in the PR rewrites or collapses the six commits (N-2).
+- **The workflow's YAML cannot be executed before it runs.** No local runner is used; its correctness rests on the review and on the guards' logic, not on an observed run. The first real execution is the `v0.1.2` tag, which exercises everything except the publish step.
+
+**Task state: in progress — updated: 2026-12-13 01:40 UTC — next step: the architect re-issues the green light for the 14-path scope; then stage 6 (technical lead) and stage 7 (coder).**
+
+### 14.12 Corrections from the re-issued green light, 2026-12-13 01:58 UTC
+
+Recorded by appending and citing the rows they correct. No earlier row is rewritten.
+
+- **C-1 — AC-2 was unsatisfiable, and that is the architect's most useful finding.** §14.11.3 amended AC-2 to forbid any "not published" sentence in `docs/decisions/DECISION-DISTRIBUCION-2026-12-13.md`, while N-1 keeps `:5` and only appends a note. A criterion that the plan's own step guarantees to fail is worse than no criterion. **Corrected:** `:5` **stands** as the record of the day it was written; the addendum supersedes it in time. Amended AC-2 applies to the other four files and to the *presence* of the addendum — never to the removal of `:5`.
+- **C-2 — §14.11 cited the wrong lines for the authorisation.** The correct citations are `PLAN.md:821-823` (the user's approval) and `:887` (the permission widening), not `:813` and `:877`, which are the changelog item and the `npm whoami` line. The count of fourteen was arithmetically right.
+- **C-3 — `docs/process/BRANCHING.md:23` (merge `main` back into `develop`) had no step. Accepted as unnecessary, with the reason written down:** the version bump and the changelog are authored on `develop` *before* the merge, so `main` holds nothing that `develop` lacks except the merge commit itself. A back-merge would add a commit and widen `git-ops` with `git merge` — a permission change that buys nothing. This is a deliberate, reasoned deviation from `BRANCHING.md:23` for this release, not an oversight.
+- **C-4 — the ancestor guard was weaker than AC-10 claimed.** `git merge-base --is-ancestor` accepts *any* ancestor of `main`, so a tag placed on an older `main` commit would pass. **Replaced by exact equality:** `test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"`. Trade-off stated: if `main` advances between the tag and its push, the tag fails — and that is the correct outcome, because the tag must point at the commit being released.
+- **C-5 — action majors.** §14.11.1 specified `@v6` from npm's example while `.github/workflows/ci.yml:14,16` uses `@v4`. The specification now uses **`@v4`**, matching the repository's existing workflow; bumping an action major is its own change under the dependency rule, not cargo for this release. Neither version is verified by execution — no workflow here has ever run.
+- **C-6 — annotated tags are not enforced by the trigger.** `on: push: tags` fires for lightweight tags too; only the `git-ops` whitelist (`git tag -a`) keeps the annotation. Accepted and stated rather than assumed.
+- **C-7 — step 13 must grant *direct* publish, not staged.** Configurations created after 2026-09-03 default to `npm stage publish`; the workflow runs `npm publish`, so the trusted publisher must be created allowing `npm publish` — the UI checkbox, or `--allow-publish` on the command line. Without it the first CI release fails at the last step.
+- **C-8 — the step-14 addendum must record the OIDC switch, or the decision note contradicts itself.** `docs/decisions/DECISION-DISTRIBUCION-2026-12-13.md:63-65` states that the owner publishes and not an agent; from 0.1.3 a GitHub workflow publishes. The addendum records the switch and why it does not breach that rule: OIDC mints a short-lived, repository-scoped token per run, and no credential is stored in the repository, in GitHub, or in any role.
+- **Stale rows kept as history, not rewritten:** `PLAN.md:828` (the original AC-2) and `:860-867` (§14.7) are superseded by C-1 and §14.11.4 respectively. This file is append-only: a correction cites the row, it never overwrites it — the architect asked for in-place amendment and is right about the readability, but the rule that protects every earlier verification outranks it.
+- **C-9 — GitHub Packages ruled out as a destination, 2026-12-13 02:05 UTC.** The user raised GitHub's npm registry (`npm.pkg.github.com`). Its own documentation states that a token is required to publish, install and delete packages **"privados, internos y públicos"**, that only classic personal access tokens are accepted, and that a first publish starts private. For a public package meant to run as `npx -y @vadidlava/mssql-mcp` inside seven harnesses, and for a `server.json` that declares `registryType: npm` — which resolves against npmjs.org, not GitHub — that registry would turn a one-command install into a per-user token configuration. **Rejected, and confirmed by the user: npmjs.org is the only destination.** No change to §14; GitHub Packages is not a mirror, a fallback, or a later phase.
+
+**Task state: in progress — updated: 2026-12-13 02:05 UTC — next step: stage 6, the technical lead's assignment over the fourteen paths, checking that each step's owner can actually execute it.**
+
+### 14.13 Stage 6 — assignment, and the hole it found, 2026-12-13 02:20 UTC
+
+**Technical lead's return (session `ses_d930da89affehXMEJwrbRoWxNt`), accepted with the decisions below.** It read the role definitions for their permissions rather than their descriptions, which is the check that was missing this morning.
+
+**Accepted as proposed — four writers, one per file set, no file with two writers:**
+
+| Writer | Files |
+|---|---|
+| Coder 1 | `package.json`, `package-lock.json`, `server.json` |
+| Coder 2 | `CHANGELOG.md`, `README.md`, `docs/README.md`, `docs/guides/INSTALLATION.md`, and in phase 2 `AGENTS.md` §7 and the decision-note addendum |
+| Coder 3 | `docs/fixes/README.md`, the two fix headers, `docs/process/BRANCHING.md` |
+| Coder 4 | `.github/workflows/publish.yml` |
+
+Four coders rather than one because the coder's step budget is 20 and fourteen files plus the lock's four fields would exhaust it mid-way, leaving a half-edited tree. The sets are disjoint; no coder touches another's files.
+
+**G-1 — the real finding: no role can produce the diff the reviewer needs.** `reviewer` and `architect` deny shell, the orchestrator has none, and `git-ops` has no `git diff` in its whitelist. Stage 9 would review without knowing what changed. **Proposed fix, awaiting the user:** two read-only entries in `git-ops` — `git diff *` and `git diff --stat *` — with the diff returned verbatim in its report and handed to the reviewer by the orchestrator. Read-only, no write, no remote. This is a permission change and is not taken without approval.
+
+**G-2 — the tag's SHA does not need a new permission.** `git rev-parse` is not whitelisted, but `git log --format=%H -1 origin/main` already is, and returns the same value. Step 11 uses that.
+
+**G-3 — the tester's boundary and its network.** Step 12 runs after a git and human phase, not after a coder phase, and `npx -y` downloads and executes the published package. Accepted and recorded rather than glossed: it is a verification dispatch over the registry, the package executed is this project's own, and the tester reports literal output. If it were a third-party package the answer would be no.
+
+**G-4 — the trusted publisher has no role and stays with the user.** Deferred to 0.1.3 by C-7 anyway; no specialist is proposed, because a role that exists to click a checkbox twice a year is cost without capability.
+
+**G-5 — the post-edit test is registered, not assumed.** After step 14, `npm test` runs again: `test/docs.test.ts:30` validates `AGENTS.md`'s relative links, so an edit there can break the suite. Added to §6 as §14.6.3.
+
+**G-6 — `git add` gets explicit paths.** The whitelist entry is `git add *`, which happily stages anything. The dispatch will list the fourteen paths one by one instead of using `-A`, so an untracked artifact cannot ride along.
+
+**14.6.3 — appended to §6:** `npm test` after step 14, run by the tester, because `AGENTS.md` is inside the link check.
+
+**Task state: in progress — updated: 2026-12-13 02:20 UTC — next step: the user decides G-1; then the coder dispatches start.**
+
+### 14.14 A seventh sentence, found by the coder, 2026-12-13 02:52 UTC
+
+- **The finding:** `README.md:214` reads "Until the package is published, this local build is the way to use the client blocks above." After publication that is misleading, and it survives this release unless it is corrected.
+- **Why it escaped the orchestrator *and* the architect:** both searched for "not published" and its variants. This sentence makes the same claim in different words. §14.3's row counts "the six sentences" as if it were an inventory — it was a `grep`, and a `grep` is not a reading. The architect's line "grep finds no seventh" was true of the pattern and false of the claim.
+- **Correction:** the sentence is rewritten inside the same authorised file; the release now corrects **seven** sentences, not six. No new file, no new risk, no re-issued green light — the modification scope of fourteen paths does not change.
+- **Rule adopted for the rest of this release:** a claim is verified by reading each affected document, not by matching a phrase. A phrase search proves what it found and says nothing about what it missed.
+- **C-10 — the brief for the third writer declared a false verifiable item.** It required "the index table still has seven columns"; `docs/fixes/README.md:8` has **eight** (Fix, Issue, Título, Prio, Estado, Corregido, Verificado, Release). The coder refused to reflow the table and reported the mismatch instead of making the item true — the correct behaviour, and the second time today a verifiable item was written from the memory of an artefact rather than from the artefact. The row is left standing; the count was wrong, not the edit.
+
+**Task state: in progress — updated: 2026-12-13 02:58 UTC — next step: correct the seventh sentence, then the tester, the diff, the review and the conformance.**
+
+### 14.15 Verification, 2026-12-13 03:16 UTC — all seven commands green
+
+- **Literal evidence from the tester:** `npm ci` **0** (205 packages, 0 vulnerabilities, two `install-scripts` warnings for `esbuild` and `fsevents` — warnings, not failures); `typecheck` **0**; `format:check` **0**, literal `All matched files use Prettier code style!`; `npm test` **0**, **18/18 files, 153/153 tests, 807 ms** — the same counts as before the release, which is the second proof that no source file changed; `build` **0**; `npm pack --dry-run` **0**, `@vadidlava/mssql-mcp@0.1.2`, `vadidlava-mssql-mcp-0.1.2.tgz`, 106 files, 108.2 kB packed, `dist/index.js` present.
+- **The working tree, from `git status --porcelain`, is exactly the expected set:** eleven tracked product files plus the new workflow, and the two orchestration files (`PLAN.md`, the `git-ops` definition). **No file under `src/`, `test/` or `scripts/` appears.** That is the answer to the user's question "did you modify code", measured rather than asserted.
+- **`npm ci` settled the hand-edited lockfile:** it exits 0 with no lockfile error, so the four metadata fields do not break resolution. The tester stated honestly that `git status` alone cannot prove `npm ci` did not rewrite the lock; the four fields were read by the orchestrator before and after, and are unchanged.
+- **Not verified here:** that the packaged binary starts — `dist/index.js` inside the tarball is a file listing, not an execution. That check happens after publication, from the registry, in §14.6.2.
+
+**Task state: in progress — updated: 2026-12-13 03:16 UTC — next step: `git diff` from git-ops, then the reviewer (stage 9).**
+
+### 14.16 The workflow leaves 0.1.2 — decision and the systemic finding, 2026-12-13 03:44 UTC
+
+**Decision, quality-based and final for this release.** `.github/workflows/publish.yml` does **not** enter 0.1.2. Modification scope returns to **13 paths**. The workflow arrives in 0.1.3 in its minimal form — about 30 lines, no duplicated suite, no transition guard — where its first execution is the proof that it works.
+
+Reasons, stated once: its publish path is unreachable in this release because npm requires the package to exist before a trusted publisher can be configured; the YAML cannot be exercised by any test, so it would ship reviewed but unproven; its 9-line "already published" guard exists only to suppress a failure of this release's own sequencing; and the changelog would either describe a workflow that does not work yet or omit a file the release contains.
+
+**Permission, approved by the user at 03:43 UTC and read back by the orchestrator:** `maintainer` gains one allow rule, `rm .github/workflows/publish.yml *`, and its prose now names that exact path as the second and last thing it may delete. One use, then the path is gone. No pattern was granted.
+
+**The user's finding about `.DS_Store` is right in principle and already implemented in git.** `.gitignore:160` ignores `.DS_Store` at every depth, added on 2026-12-13 under step 13.4. It does not remove the recurring need, because the cause is not git: `test/docs.test.ts:23` enumerates the entries of `docs/` and asserts the exact set, so any OS metadata on disk fails the suite — `expected [ '.DS_Store' ] to deeply equal []`, recorded at `PLAN.md:184`. Deleting the artefact was the symptom fix. **The root fix is one line in that test: ignore dotfiles.** Recorded for the next release, because it touches `test/` and this release keeps `src/`, `test/` and `scripts/` untouched.
+
+**Consequence for the roster, for the periodic evaluation now overdue:** once that test stops tripping on OS metadata, the three `.DS_Store` delete commands and the `find … -delete` in `maintainer` have nothing left to do, and the role's delete capability retires with them. A role whose only purpose is cleaning what the Finder leaves behind is a workaround, not a capability.
+
+**Two bad practices recorded rather than buried.** (1) The orchestrator offered to cut the review and the conformance stage to finish sooner; withdrawn, because it put speed ahead of verification and the user said quality is not negotiable. (2) Permissions were requested one at a time — tag, diff, delete — three approvals in one release. Correction for the next release: all permissions the approved plan needs are measured up front and presented in a single decision.
+
+**Deletion executed and verified by the orchestrator, 03:56 UTC:** `maintainer` ran `rm .github/workflows/publish.yml`, exit **0**, no output. Read back by the orchestrator with a directory listing of `.github/workflows/`, which now contains only `ci.yml`. The scope stands at **13 paths** and the workflow is not part of this release in any form.
+
+**Task state: in progress — updated: 2026-12-13 03:56 UTC — next step: the reviewer's brief is in validation; then stages 9 and 10 over the eleven files already in the tree, and a second review pass over `AGENTS.md` §7 and the decision-note addendum after publication.**

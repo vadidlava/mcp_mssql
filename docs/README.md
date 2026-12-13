@@ -89,16 +89,18 @@ npm run build
 npm install -g .
 ```
 
-Or install a packed tarball, which is the same package that would be published:
+Or install a packed tarball, which is the same package npm publishes:
 
 ```shell
 npm pack
-npm install -g ./vadidlava-mssql-mcp-0.1.1.tgz
+npm install -g ./vadidlava-mssql-mcp-0.1.2.tgz
 ```
 
 Verify the global package is installed with `npm ls -g @vadidlava/mssql-mcp`; the `mssql-mcp` command is then on `PATH` on every platform.
 
-Once `@vadidlava/mssql-mcp` is published, no install is needed: a client can run it with `npx -y @vadidlava/mssql-mcp` (or `"command": "npx", "args": ["-y", "@vadidlava/mssql-mcp"]`). **The package is not published yet**, so `npx` currently fails against the registry; use the checkout or the tarball until the release step is done.
+No install is needed: a client can run it with `npx -y @vadidlava/mssql-mcp` (or
+`"command": "npx", "args": ["-y", "@vadidlava/mssql-mcp"]`). `npx` downloads the package from npm
+on first use; the checkout and the tarball remain valid for development.
 
 Then configure clients with `"command": ["mssql-mcp"]` (see "MCP client configuration"). Uninstall with `npm uninstall -g @vadidlava/mssql-mcp`.
 
@@ -334,7 +336,9 @@ This section is **mode 1: the server installed in a harness**. Every client star
 | OpenCode | `opencode.json` | `mcp.servers` |
 | Gemini CLI | `settings.json` | `mcpServers` |
 
-Unless a client resolves a working directory (`cwd`), the command needs an **absolute** path to `dist/index.js`. After a global install use the `mssql-mcp` command with no arguments. Once the package is published, the shortest form is `npx -y @vadidlava/mssql-mcp`; **it is not published yet** (see "Global install").
+Unless a client resolves a working directory (`cwd`), the command needs an **absolute** path to
+`dist/index.js`. After a global install use the `mssql-mcp` command with no arguments. The shortest
+form is `npx -y @vadidlava/mssql-mcp` (see "Global install").
 
 ### OpenCode
 

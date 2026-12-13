@@ -2,7 +2,7 @@
 
 > **fix_006** · Issue original: reporte externo de un usuario del MCP · **Prioridad:** P1
 > (cualquier procedimiento con más de un parámetro es inejecutable) · **Proyecto:** `<repo>`
-> **Estado:** verificado · Reportado 2026-11-10 · Corregido 2026-11-10 · Verificado 2026-11-10 · Release —
+> **Estado:** cerrado · Reportado 2026-11-10 · Corregido 2026-11-10 · Verificado 2026-11-10 · Release v0.1.2
 > **Verificación:** `npm test` 18 archivos / 141 tests · `npm run qa:live` 20/20 en `mssql` y
 > `mssql-certi` · en vivo, `sp_columns` con dos parámetros devuelve filas en ambos alias.
 > **Reportado por:** usuario del MCP (caso ajeno a la ruta de facturas).

@@ -190,10 +190,9 @@ a repository-relative command:
 - Only some clients accept a working directory; when yours does not, the path to the executable
   (`node`) and to `dist/index.js` must be **absolute**.
 - `{env:NAME}` keeps secrets out of the file; a missing variable is a `CONFIG_ERROR`.
-- Once `@vadidlava/mssql-mcp` is published, the shortest command is `npx -y @vadidlava/mssql-mcp`
-  (split into the client's `command`/`args` form when it needs one). **The package is not published
-  yet**, so `npx` fails against the registry; use the checkout, the global install (§6) or the
-  packed tarball until the release step is done.
+- The shortest command is `npx -y @vadidlava/mssql-mcp` (split into the client's `command`/`args`
+  form when it needs one). `npx` downloads the package from npm on first use; the checkout, the
+  global install (§6) and the packed tarball remain valid.
 
 ---
 
@@ -218,21 +217,19 @@ reload the client after adding or changing the server entry.
 ```shell
 npm run build
 npm pack
-npm install -g ./vadidlava-mssql-mcp-0.1.1.tgz
+npm install -g ./vadidlava-mssql-mcp-0.1.2.tgz
 npm ls -g @vadidlava/mssql-mcp   # confirms the package is installed
 ```
 
 `npm pack` names the tarball `<scope>-<name>-<version>.tgz`, so a scoped package produces
-`vadidlava-mssql-mcp-0.1.1.tgz`. To install from the checkout itself instead, use
+`vadidlava-mssql-mcp-0.1.2.tgz`. To install from the checkout itself instead, use
 `npm install -g .`.
 
 Then clients use `"command": ["mssql-mcp"]` (or the client's `command`/`args` split) and need no
 knowledge of the repository. Uninstall with `npm uninstall -g @vadidlava/mssql-mcp`.
 
-Once `@vadidlava/mssql-mcp` is published, no install is needed: a client can run
-`npx -y @vadidlava/mssql-mcp`. **The package is not published yet**, so `npx` currently fails
-against the registry; use the checkout, the global install or the tarball until the release step is
-done.
+No install is needed: a client can run `npx -y @vadidlava/mssql-mcp`. `npx` downloads the package
+from npm on first use; the checkout, the global install and the tarball remain valid.
 
 The optional `msnodesqlv8` package may require approved install scripts; SQL authentication only
 needs the bundled `tedious` driver. Windows authentication adds an ODBC driver and a native

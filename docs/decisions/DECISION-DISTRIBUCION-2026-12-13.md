@@ -74,3 +74,9 @@ entiende frente a la alternativa que se descartó, no como un accidente.
 - La discrepancia es cosmética hasta la próxima instalación, que reescribe el campo. Cuando se
   regenere, `package.json` y `package-lock.json` se confirman juntos, como exige la política de
   dependencias.
+
+> **Superado el 2026-12-13.** La limitación anterior ya no describe el artefacto:
+> `package-lock.json:2,8` llevan `@vadidlava/mssql-mcp` y `:3,9` la versión `0.1.2`, editadas en
+> sus cuatro campos de metadatos porque ningún rol ejecuta `npm install`. La prueba no es el
+> nombre, es `npm ci`: sobre ese lockfile termina en 0 e instala 205 paquetes. El apartado se
+> conserva como registro de lo que se decidió antes de esa corrección.
