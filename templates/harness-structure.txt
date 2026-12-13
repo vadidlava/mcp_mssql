@@ -1,0 +1,13 @@
+repo/
+  AGENTS.md             # neutral project rules — the only instruction file read by all three
+  PLAN.md               # the durable plan — written on explicit instruction, not by any harness's native plan
+  PROJECT.md            # optional: objectives, architecture, glossary (referenced from AGENTS.md; fine)
+  .agents/skills/<name>/SKILL.md   # neutral skills in Agent Skills format (Codex native path)
+  .opencode/agents/     # OpenCode adapter: orchestrator / coder / tester / reviewer / architect / technical-lead (.md) — explore is built into OpenCode, needs no file
+  opencode.jsonc        # OpenCode adapter: default_agent, permissions, providers
+  .claude/agents/       # Claude Code adapter: the same roles, with their frontmatter (name / tools / permissionMode)
+  .claude/settings.json # Claude Code adapter: permissions.deny, hooks
+  .codex/agents/        # Codex CLI adapter: coder / tester / reviewer / architect / technical-lead, in TOML
+  .codex/orchestrator.md  # Codex CLI adapter: the orchestrator prompt, read via AGENTS.md
+  AGENTS.md               # Codex CLI adapter: short instruction file pointing at .codex/orchestrator.md
+  .codex/config.toml    # Codex CLI adapter: [agents], sandbox and default approval

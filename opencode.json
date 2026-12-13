@@ -1,0 +1,30 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "mssql": {
+        "type": "local",
+        "command": ["node", "dist/index.js"],
+        "cwd": ".",
+        "disabled": true,
+        "environment": {
+          "MSSQL_SERVER": "sql.example.local",
+          "MSSQL_PORT": "1433",
+          "MSSQL_DATABASE": "YourDatabase",
+          "MSSQL_USER": "your_login",
+          "MSSQL_PASSWORD": "{env:MSSQL_PASSWORD}",
+          "MSSQL_ACCESS": "readonly",
+          "MSSQL_ENCRYPT": "true"
+        }
+      },
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "headers": {
+          "Authorization": "Bearer {env:GITHUB_MCP_TOKEN}",
+          "X-MCP-Toolsets": "repos,pull_requests"
+        }
+      }
+    }
+  }
+}

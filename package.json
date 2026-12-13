@@ -1,0 +1,70 @@
+{
+  "name": "@vadidlava/mssql-mcp",
+  "mcpName": "io.github.vadidlava/mssql-mcp",
+  "version": "0.1.2",
+  "description": "MCP server for Microsoft SQL Server with catalog, data, diagnostics and controlled write access",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vadidlava/mcp_mssql.git"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "sql-server",
+    "mssql",
+    "tsql",
+    "database"
+  ],
+  "type": "module",
+  "bin": {
+    "mssql-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "docs/README.md",
+    "docs/guides/GUIA-PARA-AGENTES.md",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.mjs\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.mjs\"",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:watch": "vitest",
+    "qa:live": "node scripts/qa-live-checks.mjs",
+    "qa:battery": "node scripts/mcp-battery.mjs",
+    "inspector": "npx @modelcontextprotocol/inspector node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "mssql": "12.7.10",
+    "zod": "4.6.7"
+  },
+  "optionalDependencies": {
+    "msnodesqlv8": "5.6.0"
+  },
+  "devDependencies": {
+    "@types/mssql": "12.3.0",
+    "@types/node": "24.19.2",
+    "prettier": "3.9.10",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.0.5"
+  },
+  "prettier": {
+    "tabWidth": 4
+  }
+}
