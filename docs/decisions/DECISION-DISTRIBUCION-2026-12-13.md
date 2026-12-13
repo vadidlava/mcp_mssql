@@ -80,3 +80,11 @@ entiende frente a la alternativa que se descartó, no como un accidente.
 > sus cuatro campos de metadatos porque ningún rol ejecuta `npm install`. La prueba no es el
 > nombre, es `npm ci`: sobre ese lockfile termina en 0 e instala 205 paquetes. El apartado se
 > conserva como registro de lo que se decidió antes de esa corrección.
+
+> **Publicado el 2026-12-13.** `@vadidlava/mssql-mcp@0.1.2` está en el registro público,
+> verificado con `npm view` y con `npx` desde un directorio ajeno al repositorio. La etiqueta
+> `v0.1.2` apunta al commit de merge `641bcca` de `main`; el `gitHead` que npm registró es
+> `9223a95`, el último commit de `develop` integrado en ese merge, con el mismo árbol, porque
+> la publicación se lanzó antes de cambiar a `main`. La publicación la ejecutó el propietario
+> con su segundo factor, como exige la regla de credenciales; a partir de 0.1.3 la hará un flujo
+> de GitHub con OIDC, que no guarda ninguna credencial.

@@ -86,3 +86,7 @@ y cierre.
   153/153 pruebas.
 - `npm run format:check` termina en 0; la indentación es de 4 espacios, fijada por la
   clave `prettier` del manifiesto.
+- `@vadidlava/mssql-mcp@0.1.2` está publicado en npm desde el 2026-12-13, con la etiqueta
+  `v0.1.2` sobre el commit de merge `641bcca` de `main`. Se instala con
+  `npx -y @vadidlava/mssql-mcp` **desde fuera del repositorio**: dentro de la raíz, `npx` resuelve
+  el paquete local y falla.

@@ -104,6 +104,9 @@ permissions:
     resource: "git fetch origin *"
     effect: allow
   - action: shell
+    resource: "git stash push *"
+    effect: allow
+  - action: shell
     resource: "git tag -a v0.1.2 -m *"
     effect: allow
   - action: shell
@@ -169,6 +172,10 @@ Reglas:
 - Puedes mostrar el diff con `git diff` y `git diff --stat`, y solo para
   informar: no lo aplicas, no lo reviertes y no modificas nada con él. Es
   evidencia para el revisor, que no tiene shell.
+- Puedes apartar cambios sin commitear con `git stash push`, y solo cuando
+  el encargo lo pida nombrando las rutas exactas, para poder cambiar de
+  rama sin perderlos. No aplicas el stash ni lo descartas sin un encargo
+  expreso.
 - No interpretes: eres evidencia, no juicio. Reporta el código de salida
   y la salida literal.
 
