@@ -95,7 +95,7 @@ permissions:
     resource: "git fetch origin *"
     effect: allow
   - action: shell
-    resource: "git push --force-with-lease origin develop *"
+    resource: "git push --force-with-lease=refs/heads/develop:bf6132157af7ccc3a0e0dccb9fc946db04b27f39 origin develop *"
     effect: allow
   - action: shell
     resource: "git push * main*"
