@@ -91,7 +91,7 @@ already handled here.
 | --- | --- | --- | --- |
 | **connections** | `connections_list`, `connections_test`, `databases_list` | `ConnectionsService` | Never opens a connection for `connections_list`; never returns passwords |
 | **catalog** | `schemas_list`, `objects_list`, `objects_search`, `object_describe`, `object_definition`, `object_dependencies`, `object_diff`, `columns_find`, `parameters_find` | `CatalogService` (+ `diff.ts`) | Catalog views only; `object_diff` compares existence, type and the SHA-256 of module definitions, not columns or indexes |
-| **data** | `query_run`, `table_sample`, `table_profile`, `data_search`, `query_plan`, `procedure_exec` | `DataService` + `ProcedureService` | `query_run` is read-only by contract; `procedure_exec` runs allow-listed procedures in a transaction that is always rolled back |
+| **data** | `query_run`, `table_sample`, `table_profile`, `data_search`, `query_plan`, `procedure_exec` | `DataService` + `ProcedureService` | `query_run` is read-only by contract; `procedure_exec` runs allow-listed procedures in a transaction the server rolls back unless the procedure commits or ends it |
 | **write** | `execute_sql` | `WriteService` | Registered only in the `full` profile; requires `readwrite` access and `confirm:true` |
 | **diagnostics** | `server_info`, `database_health`, `activity_snapshot`, `performance_report` | `DiagnosticsService` | DMVs; requires `VIEW SERVER STATE` for the server-wide reports |
 | **security** | `security_audit` | `SecurityService` | Six scopes: logins, users, roles, permissions, object permissions, server permissions |

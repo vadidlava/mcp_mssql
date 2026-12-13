@@ -232,8 +232,8 @@ Per-connection overrides use the same suffix, for example `MSSQL_CONN_ERP_MAX_RO
 
 | Tool | Description |
 | --- | --- |
-| `connections_list` | List aliases, server, database, auth type, effective access and effective TLS settings. Never connects or returns passwords. |
-| `connections_test` | Open a connection and return version, current database, login and effective TLS settings. Tests all aliases if omitted. |
+| `connections_list` | List aliases, server, database, auth type, effective access and configured TLS settings. Never connects or returns passwords. |
+| `connections_test` | Open a connection and return version, current database, login and configured TLS settings. Tests all aliases if omitted. |
 | `databases_list` | List visible databases with state, recovery model and size. |
 
 ### Catalog and schema
@@ -260,7 +260,7 @@ Both sides of `object_diff` must be connections of the **same MCP server**. The 
 
 Discovery is unrestricted: the catalog tools read the `sys.*` views of whatever database the connection points at, so nothing depends on a naming convention. To find a routine, search by object name, by the parameters it accepts (`parameters_find`) or by its definition (`objects_search` with `searchDefinitions`), then read it with `object_definition`.
 
-Executing a procedure is the operator's decision: `procedure_exec` runs only what `MSSQL_MCP_ALLOWED_PROCEDURES` matches (system procedures by default), or anything when `MSSQL_MCP_ALLOW_ALL_PROCEDURES=true`. In both cases the call uses an isolated connection, runs inside a transaction that is always rolled back, blocks `xp_*` and dynamic SQL, and asks for human approval when the definition may delete data or objects.
+Executing a procedure is the operator's decision: `procedure_exec` runs only what `MSSQL_MCP_ALLOWED_PROCEDURES` matches (system procedures by default), or anything when `MSSQL_MCP_ALLOW_ALL_PROCEDURES=true`. In both cases the call uses an isolated connection, runs inside a transaction the server rolls back unless the procedure commits or ends it, blocks `xp_*` and the dynamic-SQL entry points, and does not inspect the body of an allow-listed procedure and asks for human approval when the definition may delete data or objects.
 
 ### Data
 
@@ -593,7 +593,7 @@ Then:
 - Prefer TLS. Trust a self-signed certificate only on isolated lab servers.
 - Do not commit `.env` or harness configs containing passwords.
 - Rotate any credential that has been shared in chat or committed.
-- The server never returns passwords. `connections_list` exposes only alias, host, database, auth type, access and effective TLS settings.
+- The server never returns passwords. `connections_list` exposes only alias, host, database, auth type, access and configured TLS settings.
 - `procedure_exec` uses rollback and an isolated connection, but a rollback cannot undo a procedure that issues `COMMIT` or performs non-transactional work. The tool rejects changes to the managed transaction and is not advertised as read-only to MCP clients. Grant `EXECUTE` only on reviewed procedures.
 - Export files are written to the configured local directory with UUID filenames. Protect that directory and clean it up if it contains sensitive data.
 

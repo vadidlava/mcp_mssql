@@ -203,7 +203,7 @@ a repository-relative command:
 | --- | --- |
 | The client sees the server | The harness server list shows `mssql` (for example `claude mcp list`), and the process starts without `CONFIG_ERROR`; an absent entry means the root key of §4 is wrong |
 | The server answers | `connections_test` in the client: version, database, login, TLS |
-| Config is what you think | `connections_list`: aliases, hosts, access and effective TLS (never passwords) |
+| Config is what you think | `connections_list`: aliases, hosts, access and configured TLS (never passwords) |
 | The build matches the live process | `npm run qa:live` prints `distLastWrite`; a newer `dist/index.js` than the running PIDs means the tools are stale |
 | End-to-end read-only checks | Point `MSSQL_QA_CONFIG` at the client config, then run `npm run qa:live` (also needs `MSSQL_PASSWORD` when the config uses `{env:...}`) |
 

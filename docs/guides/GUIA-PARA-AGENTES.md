@@ -42,7 +42,7 @@ Primera llamada de una sesión: `connections_list` (o `connections_test`) para v
 ## 3. `procedure_exec`
 
 - **Lista permitida:** solo se ejecutan los procedimientos que `MSSQL_MCP_ALLOWED_PROCEDURES` autoriza (por defecto, los `sp_help*`, `sp_columns`, `sp_pkeys`, `sp_fkeys`, `sp_statistics`). Otros nombres responden `PERMISSION_DENIED` antes de conectar.
-- **Denylist fija:** `xp_*` y SQL dinámico se bloquean siempre, aunque la lista los incluya.
+- **Denylist fija:** `xp_*` y las entradas de SQL dinámico (`sp_executesql`, `sp_execute`, `sp_prepare`) se bloquean siempre, aunque la lista los incluya; el cuerpo de un procedimiento permitido no se inspecciona.
 - **Transacción forzada:** cada llamada se ejecuta dentro de una transacción que se revierte. Las respuestas exitosas traen `rolledBack: true`. Un procedimiento que intente `COMMIT`, `BEGIN TRAN` o `ROLLBACK` termina con `QUERY_ERROR`.
 - **Errores del procedimiento no cuelgan la llamada.** Por ejemplo, `sp_helptext` sobre una tabla devuelve `QUERY_ERROR` en pocos segundos; no hace falta comprobar antes el tipo de objeto.
 

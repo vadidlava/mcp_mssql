@@ -207,11 +207,12 @@ Two details worth knowing:
   way.
 
 `procedure_exec` follows a parallel path on an isolated connection: the allow-list is checked
-first, then the procedure runs inside a transaction that is always rolled back. A procedure that
-issues `COMMIT` or ends the managed transaction is rejected before it runs. A procedure whose
-definition cannot be read instead asks for explicit human approval and runs only if the user
-approves. Rollback is not a sandbox: it cannot undo non-transactional side effects, so the
-allow-list stays closed by default.
+first, then the procedure runs inside a transaction the server rolls back unless the procedure
+commits or ends it, which the server detects and reports as an error. A procedure that issues
+`COMMIT` or ends the managed transaction is detected afterwards, and the call fails without a
+guarantee that its changes were rolled back. A procedure whose definition cannot be read instead
+asks for explicit human approval and runs only if the user approves. Rollback is not a sandbox:
+it cannot undo non-transactional side effects, so the allow-list stays closed by default.
 
 `query_run` never reaches this pipeline: it accepts only reads plus `DECLARE`/`SET` of variables
 and `INSERT` into a table variable, and rejects `EXEC`, `SELECT INTO`, `OPENROWSET`, `BULK`,

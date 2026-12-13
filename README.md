@@ -14,7 +14,7 @@ any other MCP host — starts the server process and talks to it.
 - Export large results asynchronously to CSV or JSONL, then poll or cancel the job.
 - Write only when you allow it: DML and DDL need a read-write connection, the full profile and
   `confirm:true`, and destructive statements ask for explicit human approval.
-- Run reviewed procedures on an isolated connection inside a transaction that is always rolled back.
+- Run allow-listed procedures on an isolated connection inside a transaction the server rolls back; if the procedure commits or ends the transaction itself, the call fails and says so.
 
 ## Requirements
 
@@ -262,7 +262,7 @@ precedence.
 | Diagnostics and security | `server_info`, `database_health`, `activity_snapshot`, `performance_report`, `security_audit` |
 | Exports | `export_start`, `export_status`, `export_cancel` |
 
-There are 27 tools. `query_run` and `query_plan` reject DML, DDL and `EXEC`. `execute_sql` is hidden
+There are 26 tools by default and 27 with the full profile. `query_run` and `query_plan` reject DML, DDL and `EXEC`. `execute_sql` is hidden
 unless the profile is `full`. `procedure_exec` only runs procedures matched by the allow-list and is
 not a sandbox.
 
@@ -277,17 +277,18 @@ not a sandbox.
   `MSSQL_MCP_MAX_RESPONSE_CHARS=50000` serialized characters and `MSSQL_MCP_MAX_CELL_CHARS=8000` per
   string cell. `MSSQL_MCP_MAX_AFFECTED_ROWS=1000` caps DML.
 - **Procedures are contained.** `procedure_exec` uses an isolated connection and a transaction that
-  is always rolled back, blocks `xp_*` and dynamic SQL, and needs an allow-list entry.
+  is rolled back, blocks `xp_*` and the dynamic-SQL entry points (`sp_executesql`, `sp_execute`,
+  `sp_prepare`), does not inspect the body of an allow-listed procedure, and needs an allow-list entry.
 - **Nothing is inferred from configuration.** Use a least-privilege SQL login: the SQL guard is
   defense in depth, not a replacement for database permissions. The server never returns passwords.
 
 ## Verify the client sees it
 
 1. Restart the client after saving its configuration.
-2. Open its MCP servers or tools view. A healthy connection lists 27 tools.
+2. Open its MCP servers or tools view. A healthy connection lists 26 tools in `readonly`, or 27 with the full profile.
 3. Call `connections_list`; it lists the configured aliases and never opens a connection.
 4. Call `connections_test`; it opens the connection and returns the server version, current
-   database, login and effective TLS settings.
+   database, login and configured TLS settings.
 
 If the server is missing, its `stderr` log explains why: a missing build, an unset password variable
 or a malformed configuration file.
