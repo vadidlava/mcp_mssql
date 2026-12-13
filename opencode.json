@@ -4,7 +4,10 @@
     "servers": {
       "mssql": {
         "type": "local",
-        "command": ["node", "dist/index.js"],
+        "command": [
+          "node",
+          "dist/index.js"
+        ],
         "cwd": ".",
         "disabled": true,
         "environment": {

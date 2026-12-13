@@ -93,7 +93,10 @@ permissions:
     effect: deny
   - action: shell
     resource: "git checkout main *"
-    effect: deny
+    effect: allow
+  - action: shell
+    resource: "git pull --ff-only origin main *"
+    effect: allow
   - action: shell
     resource: "git checkout -b main *"
     effect: deny
@@ -125,6 +128,10 @@ Alcance:
   Los comandos que la tocan, la fuerzan o la borran están denegados por
   permisos y además por esta instrucción. Si el encargo te pide tocar
   `main`, detente y repórtalo.
+- Una excepción, y sólo ésta: puedes cambiarte a `main` con
+  `git checkout main` y actualizarla con `git pull --ff-only origin main`.
+  Las dos son de lectura y no crean commits; la segunda sólo avanza en
+  línea recta. Escribir en `main` sigue prohibido en todos los casos.
 - Si un comando necesario no está en la lista, no improvises: detente y
   repórtalo como carencia de capacidad, con el comando exacto que haría
   falta.
