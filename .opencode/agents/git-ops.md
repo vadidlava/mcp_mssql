@@ -50,6 +50,15 @@ permissions:
     resource: "git push origin develop *"
     effect: allow
   - action: shell
+    resource: "git rebase d9a6b9c --exec *"
+    effect: allow
+  - action: shell
+    resource: "git rebase --abort *"
+    effect: deny
+  - action: shell
+    resource: "git rebase --continue *"
+    effect: deny
+  - action: shell
     resource: "git push * main *"
     effect: deny
   - action: shell
@@ -107,10 +116,15 @@ Procedimiento:
    resultado posterior.
 
 Reglas:
-- No haces merge, no haces rebase, no borras ramas y no cambias el remoto.
+- No haces merge, no borras ramas y no cambias el remoto.
 - Puedes crear un commit solo con el mensaje exacto que el encargo te
-  entregue, y solo sobre la rama `develop`. Nunca usas `--amend`, nunca
-  `--no-verify`, y nunca empujas a `main`.
+  entregue, y solo sobre la rama `develop`. Nunca usas `--amend` salvo
+  dentro de la reescritura de identidad autorizada, nunca `--no-verify`,
+  y nunca empujas a `main`.
+- Puedes reescribir la identidad de los commits posteriores al commit
+  inicial con `git rebase d9a6b9c --exec`, y solo cuando el encargo lo
+  pida expresamente con el comando exacto. Nunca lo usas por iniciativa
+  propia ni cambias el contenido de los commits mientras reescribes.
 - No toques archivos del árbol de trabajo; `git rm --cached` solo se usa
   sobre `.DS_Store` y solo si el encargo lo pide.
 - No interpretes: eres evidencia, no juicio. Reporta el código de salida
