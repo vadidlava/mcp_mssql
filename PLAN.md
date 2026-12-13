@@ -1119,3 +1119,45 @@ Reasons, stated once: its publish path is unreachable in this release because np
 - **`homepage` and `bugs`** are absent from the manifest; npm derives both, so the cost is zero and they stay out.
 
 **Task state: done — updated: 2026-12-13 03:05 UTC — the package is published, tagged and verified; the closing documentation is being written and committed.**
+
+### 14.18 Handoff — read this first in a new session
+
+**State at close, verified against the APIs, 2026-12-13:**
+
+| | |
+|---|---|
+| `main` | `641bcca` — protected, tagged **`v0.1.2`** |
+| `develop` | `9cc1ad4` — clean, in sync |
+| npm | **`@vadidlava/mssql-mcp@0.1.2`**, public, 106 files, `gitHead` `9223a95` |
+| Binary | `npx -y @vadidlava/mssql-mcp` runs and returns its own `CONFIG_ERROR` |
+
+Read, in this order: `PLAN.md` §0 (detections), the last entry of §9 (periodic evaluation, validator exit 0), §10 (state and delegation count), §14.17 (closing record), and this block.
+
+**Backlog for 0.1.3, in priority order.**
+
+1. **Remove `opencode.json` from `main`.** The user asked twice; it is a client configuration, not the product. Requires deleting the file, removing the requirement at `test/genericity.test.ts:96` (`const missing = [...NAMED_SURFACES, "opencode.json"]`), and moving the client config to `~/.config/opencode/opencode.json`. Note `test/genericity.test.ts:88` also names the file.
+2. **Publish workflow.** Minimal, ~30 lines: `on: push: tags v*`, `permissions: id-token: write`, `actions/checkout@v4` with `fetch-depth: 0`, `actions/setup-node@v4` with **Node 24** (Node 22 ships npm 10; trusted publishing needs npm ≥ 11.5.1), `package-manager-cache: false`, `npm ci`, a tag-versus-manifest guard, a tip-of-`main` guard using `git rev-parse` equality, `npm publish`. No skip guard, no duplicated suite. Its first run is its proof.
+3. **Configure the trusted publisher at release time, not before** — npm expires an unvalidated configuration after 2 days. It must allow `npm publish`, not only `npm stage publish` (the default for new configurations since 2026-09-03).
+4. **`test/docs.test.ts` and OS metadata.** One line ignoring dotfiles fixes the root cause; then the three `.DS_Store` delete commands and the `find … -delete` in `maintainer` have nothing left to do and retire. `maintainer` also still carries the one-path rule `rm .github/workflows/publish.yml`, inert since that file was deleted.
+
+**Traps paid for in blood, do not rediscover them.**
+
+- **`npx` inside the repository fails** (`sh: mssql-mcp: command not found`): the root `package.json` is the package itself, so npx resolves it locally instead of fetching from the registry. Run the check from another directory.
+- **A scoped package needs an owner scope on npm.** The account is `vadid`; `@vadidlava` works because the free organisation `vadidlava` exists. Creating an organisation is free for public packages and its name becomes the scope.
+- **npm requires WebAuthn 2FA to publish. There is no TOTP.** Touch ID counts as a security key. A recovery code triggers a **72-hour hold** during which publishing is blocked.
+- **A first attempt can produce a placeholder.** `0.0.0-stage` (2 files, 342 bytes) reserves the name while the real version sits in staging; `latest` then points at the placeholder. Check `npm view` before announcing anything.
+- **OpenCode needs `"oauth": false`** on the remote GitHub MCP entry when the credential is a PAT in the header. Without it OpenCode tries OAuth first and fails with an incompatibility error, because it has no OAuth app registered for `api.githubcopilot.com`.
+- **Herdr owns the process environment.** Exporting a variable in a pane does not reach an agent the Herdr server launched. Either start the server with the variable (`GITHUB_MCP_TOKEN=… herdr`) or use `{file:~/…}` in the config; `{env:}` reads the process, and `.env` is read by nobody.
+- **Never write a token into a tracked file.** It happened once today and was caught before `git add`; the commits that touch `opencode.json` were checked and contain only the environment reference.
+- **`git-ops` denies anything naming `main`.** It now allows `git checkout main`, `git pull --ff-only origin main`, `git tag -a v0.1.2`, `git push origin refs/tags/v0.1.2`, `git diff`, and `git stash push` — all read-only or fast-forward, and every write to `main` is still denied.
+
+**Open risks, unchanged.**
+
+- The server has **never run against a live SQL Server**; `npm run test:integration` is opt-in and has never been executed. A Docker container and `npm run qa:battery` would close this.
+- The GitHub Actions workflow has **never run on GitHub**; only the PR check passed.
+- The registry's `gitHead` is `9223a95`, not the merge commit; provenance arrives with OIDC in 0.1.3.
+- The client keys for the seven harnesses are documented from vendor docs, not tested against current versions.
+
+**Decisions that must not be reversed without the user:** npmjs.org is the only registry (GitHub Packages rejected — it demands a token even for public packages); the release workflow is separate from the development workflow (the user asked for this and accepted it is not adopted yet); `main` receives no direct commit.
+
+**First action of the next session:** read §10, confirm the state above still holds (`git status`, `git log`, `npm view`), and then start with item 1 of the backlog.
