@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-16
+
+### Added
+
+- GitHub Actions publishes tagged releases to npm using Trusted Publishing (OIDC).
+- The README documents how to install the package from npm with `npx` or `npm install -g`.
+
+### Fixed
+
+- The documentation layout test ignores hidden files such as `.DS_Store` (`fix_008`).
+
+### Removed
+
+- The project-specific `opencode.json`. OpenCode server entries can be stored in the user's configuration.
+
 ## [0.1.2] - 2026-12-13
 
 ### Added

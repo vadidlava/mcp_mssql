@@ -79,11 +79,11 @@ y cierre.
 ## 7. Estado conocido del repositorio
 
 - `package-lock.json` existe en este checkout y `npm ci` resuelve desde él.
-- `opencode.json` existe en la raíz y `test/genericity.test.ts:88` lo exige.
-- `test/docs.test.ts:30` incluye este mismo `AGENTS.md` en el chequeo de enlaces
+- Las configuraciones de cliente de OpenCode se guardan en el perfil del usuario.
+- `test/docs.test.ts:36` incluye este mismo `AGENTS.md` en el chequeo de enlaces
   relativos.
 - `npm run typecheck` termina en 0 y `npm test` termina en 0 con 18/18 archivos y
-  153/153 pruebas.
+  152/152 pruebas.
 - `npm run format:check` termina en 0; la indentación es de 4 espacios, fijada por la
   clave `prettier` del manifiesto.
 - `@vadidlava/mssql-mcp@0.1.2` está publicado en npm desde el 2026-12-13, con la etiqueta
