@@ -477,6 +477,20 @@ Rules of this mapping: each PLAN.md section 4 step names its stage; a silent dev
 - **Self-evaluation, eight questions, answered against the evidence:** (1) I delegated every concrete task; my own work was reading, PLAN.md and briefs. (2) Most briefs could be executed as written; two carried false verifiable items — seven columns, and a `npm install` assigned to a role without shell. (3) Traceability held: every step cited its stage and its file. (4) Decisions arrived late twice: the `git diff` capability gap was found by the technical lead rather than by me, and the permissions to switch branches had to be demanded by the user. (5) Budgets: the fix budget was respected, but twenty-one validations for one release is disproportionate and I did not stop it. (6) Re-verification was honest: every claim I accepted was read from the artefact, and three subagent reports were corrected against it. (7) Parallelism was small and synthesised. (8) The architect held the panorama and its green light preceded the code — recorded above.
 - **Proposal for my own definition, awaiting the user's decision:** a claim is inventoried by reading the document, never by matching a phrase; permissions needed by an approved plan are presented once, not one at a time; and a role's denial is not "I cannot" until the orchestrator has proposed the smallest change that would allow it.
 
+### Publicación en npm con GitHub Actions — etapa 5
+
+- **DECLARED-SCOPE GREEN LIGHT**, 2026-12-16, revisión independiente del arquitecto. Alcance de conocimiento: publicación por etiqueta, empaquetado y autenticación de npm. **Reason 100% is not attainable:** la revisión es local y el primer release requiere acceso a npm y GitHub.
+- **Coverage:** política de etiquetas y releases (`docs/process/BRANCHING.md:21–23`), manifiesto y compilación (`package.json:2–9,33–38`), CI (`.github/workflows/ci.yml:3–7`) y requisitos de [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/). Checkout y Setup Node pasan a `v6` en el workflow de publicación para usar los parámetros del ejemplo actual de npm, incluido `package-manager-cache: false`.
+- **Blind zones and condition per blind zone:** la configuración efectiva de npm y la capacidad de crear etiquetas `v*` en GitHub se comprueban con acceso de mantenimiento al preparar el release. El runner hospedado y el intercambio OIDC se verifican en la primera publicación y se contrastan con el registro npm. El runtime y SQL Server se revisan si se amplía el alcance al código del servidor.
+- **Modification scope:** `.github/workflows/publish.yml`. El workflow compara la etiqueta con el manifiesto y el commit con `origin/main` antes de instalar dependencias o publicar.
+
+### Preparación de 0.1.3 — etapa 5
+
+- **DECLARED-SCOPE GREEN LIGHT**, 2026-12-16. **Reason 100% is not attainable:** revisión local del candidato con publicación, configuración efectiva y pruebas de conexión fuera de la evidencia disponible.
+- **Coverage:** preparación y etiquetado (`docs/process/BRANCHING.md:21–23`), manifiestos (`package.json:4,38`, `package-lock.json:3,9`, `server.json:5,14`), dependencia de la configuración de OpenCode (`test/genericity.test.ts:88,96,131`), referencia a la muestra (`docs/README.md:257`) y fallo de documentación (`test/docs.test.ts:19–25`).
+- **Blind zones and condition per blind zone:** validar la migración global sin abrir conexiones y con el permiso de escritura del sistema. Verificar OIDC y npm al publicar. El runtime de SQL Server exige una nueva revisión si entra al alcance.
+- **Modification scope:** manifiestos, changelog, configuración OpenCode y su documentación directamente afectada, comprobaciones de documentación y genericidad, registro de `fix_008`, `AGENTS.md` y registro de coordinación. El README y el workflow preparados se incluyen en el candidato. La autorización en npm y la etiqueta quedan para el lanzamiento.
+
 ## 10. Resumable state
 
 - Task state: blocked — updated: 2026-12-12 19:46 UTC — next step: obtain authorized independent validation for the initial record and unblock validation of the first tester brief.
@@ -580,6 +594,14 @@ Rules of this mapping: each PLAN.md section 4 step names its stage; a silent dev
 - Task state: in progress — updated: 2026-12-13 00:39 UTC — next step: read the architect's verdict; only a green light permits any implementation step.
 
 - Delegations since the last periodic evaluation: **0** / trigger 10 — reset by the evaluation recorded at the end of section 9, which accounts for the roughly thirty-seven delegations of the 0.1.2 release.
+
+- **Publicación desde GitHub Actions, 2026-12-16 — etapas 1 y 4:** el usuario autorizó preparar el workflow previsto para 0.1.3. Alcance: un archivo de workflow. Su configuración en npm y la primera etiqueta quedan para el release, como indica §14.18.
+- **Etapas 7 y 8:** `publish.yml` implementado. La validación local del YAML y del shell confirmó que una etiqueta anotada válida pasa y que una versión distinta, un commit fuera de la punta de `main` y una referencia `origin/main` ausente detienen el trabajo. `typecheck` y `format:check` pasaron, al igual que 153/153 pruebas en una copia limpia. `npm pack --dry-run` compiló en `prepack` e incluyó `dist/index.js` entre los 106 archivos.
+- **Etapas 9, 10 y 11:** revisión aprobada sin hallazgos y conformidad de arquitectura confirmada. El workflow está listo localmente. Al preparar el release, incorporar el workflow a GitHub, autorizar `vadidlava/mcp_mssql` y `publish.yml` para publicación directa en la configuración de npm, y verificar el primer envío a npm tras crear la etiqueta sobre el commit de release en `main`.
+
+- **Preparación de 0.1.3, 2026-12-16 — etapas 1 a 4:** el usuario pidió continuar con la preparación del primer release automatizado. En el checkout `fix_008` se reproduce con `npm test -- --run test/docs.test.ts` y el `.DS_Store` existente. El candidato actualiza las tres fuentes de versión, el changelog, la documentación de OpenCode y las pruebas directamente afectadas. La validación incluye el empaquetado de 0.1.3 y las comprobaciones de CI del repositorio.
+- **Etapas 6 y 7:** migración del perfil global de OpenCode antes de retirar la configuración versionada. Se conservaron las otras opciones y las referencias a credenciales, y se fijó el directorio de trabajo del servidor local. La candidata en `feature/release-0.1.3` alinea cinco campos de versión y separa la corrección `fix_008` en su propio commit.
+- **Etapas 8 a 10:** `npm ci` con caché temporal, tipos, formato, 152/152 pruebas y compilación pasaron en una copia con dependencias recién instaladas. El paquete `@vadidlava/mssql-mcp@0.1.3` incluye `dist/index.js`. La revisión señaló dos precisiones documentales, ambas corregidas y comprobadas. Arquitectura conforme. `fix_008` queda verificado, pendiente de publicación. La depuración de permisos del agente `maintainer` requiere la aprobación prevista para cambios de permisos.
 
 ## 11. Learning from this plan
 
@@ -1136,7 +1158,7 @@ Read, in this order: `PLAN.md` §0 (detections), the last entry of §9 (periodic
 **Backlog for 0.1.3, in priority order.**
 
 1. **Remove `opencode.json` from `main`.** The user asked twice; it is a client configuration, not the product. Requires deleting the file, removing the requirement at `test/genericity.test.ts:96` (`const missing = [...NAMED_SURFACES, "opencode.json"]`), and moving the client config to `~/.config/opencode/opencode.json`. Note `test/genericity.test.ts:88` also names the file.
-2. **Publish workflow.** Minimal, ~30 lines: `on: push: tags v*`, `permissions: id-token: write`, `actions/checkout@v4` with `fetch-depth: 0`, `actions/setup-node@v4` with **Node 24** (Node 22 ships npm 10; trusted publishing needs npm ≥ 11.5.1), `package-manager-cache: false`, `npm ci`, a tag-versus-manifest guard, a tip-of-`main` guard using `git rev-parse` equality, `npm publish`. No skip guard, no duplicated suite. Its first run is its proof.
+2. **Publish workflow — implemented locally, 2026-12-16.** [Workflow](.github/workflows/publish.yml) uses Checkout and Setup Node v6 with Node 24. It checks the new tag against the manifest and the tip of `main`, then installs dependencies and publishes. Local verification is recorded in §10. The first release will verify the hosted run and npm authentication.
 3. **Configure the trusted publisher at release time, not before** — npm expires an unvalidated configuration after 2 days. It must allow `npm publish`, not only `npm stage publish` (the default for new configurations since 2026-09-03).
 4. **`test/docs.test.ts` and OS metadata.** One line ignoring dotfiles fixes the root cause; then the three `.DS_Store` delete commands and the `find … -delete` in `maintainer` have nothing left to do and retire. `maintainer` also still carries the one-path rule `rm .github/workflows/publish.yml`, inert since that file was deleted.
 

@@ -19,7 +19,10 @@ describe("documentation layout", () => {
     it("keeps the docs root to the entry point and folders", () => {
         const loose = readdirSync(docs, { withFileTypes: true })
             .filter(
-                (entry) => !entry.isDirectory() && entry.name !== "README.md",
+                (entry) =>
+                    !entry.isDirectory() &&
+                    entry.name !== "README.md" &&
+                    !entry.name.startsWith("."),
             )
             .map((entry) => entry.name);
         expect(loose).toEqual([]);
