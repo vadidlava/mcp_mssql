@@ -498,6 +498,116 @@ Rules of this mapping: each PLAN.md section 4 step names its stage; a silent dev
 - **Blind zones and condition per blind zone:** revisar las comprobaciones alojadas antes de fusionar y la ejecución de npm tras autorizar el lanzamiento. Durante la reintegración, comparar los identificadores de los árboles de `.agents/` y `.opencode/` con los de `develop` antes de la fusión.
 - **Modification scope:** retirar `.agents/` y `.opencode/` únicamente del candidato de `main`, alinear los manifiestos y el changelog con `0.1.5`, y registrar la decisión por rama. Las carpetas de `develop` se conservan completas.
 
+### DECLARED-SCOPE GREEN LIGHT — etapa 5, §15 + §15.10 — 2026-12-17
+
+- **DECLARED-SCOPE GREEN LIGHT — stage 5, §15 + §15.10, 2026-12-17, no veto.** Session `ses_d7af7e552ffe6lZyR1gLmNn1mu`, brief validated by preflight 20/20b.
+- **Reason 100% is not attainable:** read-only, no shell; tests, build and the LocalDB suite were not executed, so live behaviour and the LocalDB/`sqlcmd`/ODBC Driver 17 environment are unmeasured; the external report and the rest of the 0.2.0 parent repo are unread.
+- **Knowledge scope (axis 1):** the §15 area — `PLAN.md:1209-1313`, `docs/fixes/README.md:1-58`, `docs/architecture/README.md:248-268`, `docs/architecture/components.md:88-139`, `docs/process/WORKFLOW.md:10-32`, the data and export services, `src/core/stream.ts:56-455`, `src/core/errors.ts:130-190`, `src/index.ts:29-87`, unit/integration tests below, parent export `service.ts:180-299` and `jobs.ts:120-294`.
+- **(1) Coverage:** requirements `PLAN.md:1215-1313`; boundaries `docs/architecture/components.md:105-139`; contracts `src/features/data/contracts.ts:69-107`, `src/features/export/tools.ts:19-105`, `src/features/export/jobs.ts:10-11,73-75`; decisions `docs/process/WORKFLOW.md:26-32`; register `docs/fixes/README.md:34-48`, `test/fix-reports.test.ts:7-46`; defects `src/features/data/service.ts:476-481`, `src/features/export/service.ts:143-173,207`, `src/features/export/jobs.ts:148,169-181,258-267`, `src/index.ts:71-78`.
+- **(2) Blind zones:** live execution and LocalDB/`sqlcmd`/ODBC availability — needs the tester's run; the external npm report — needs reading before relying on any detail beyond `PLAN.md:1227-1240`; the unread parent remainder — needs reading `file:line` before porting.
+- **(3) Condition per blind zone:** live — `fixes-live.test.ts` keeps `describe.skipIf(!enabled)` (`test/integration/object-diff.test.ts:18`); only a run with the env of `test/integration/localdb.ts:10-12` counts for `verificado`; if LocalDB is missing, stop and ask (`PLAN.md:1303`); report — read it first; parent — read before use, never copy absent modules.
+- **(4) Modification scope:** exactly 10 files (`PLAN.md:1260-1268,1305`): both fix `README.md`, `docs/fixes/README.md`, `src/features/data/service.ts`, `src/features/export/service.ts`, `src/features/export/jobs.ts`, `test/export.test.ts`, `test/services.test.ts`, `CHANGELOG.md`, `test/integration/fixes-live.test.ts`. Nothing else.
+- **Date:** 2026-12-17 — Architect: opencode-go/deepseek-v4.1-flash.
+- Observation recorded by the architect (outside the scope, untouched): `docs/architecture/README.md:256-259` omits state `cancelling` (`jobs.ts:11,178`).
+- Correction, 2026-12-17: the `PLAN.md` line references inside this record were taken before this block was inserted into §9; after insertion §15 starts at `PLAN.md:1227` (§15.1 at 1231, §15.3 at 1243, §15.4 at 1258, §15.5 at 1286, §15.10 at 1316). The record text above is otherwise unchanged.
+- Correction, 2026-12-17 (second): the line numbers in the previous correction shifted when that line was inserted; locate §15 and its subsections by heading, not by line number — every append shifts the rest of the file.
+
+### Periodic re-evaluation — 2026-12-17 (trigger reached: 10 delegations since the last reset)
+
+- **Evidence this period:** tester preflights 20–23 with the documented manual fallback (`python3` resolves to the Windows Store alias and exits 9009), the architect's declared-scope green light, the technical-lead assignment proposal, two coder phases (fix registers and fix_009), and the orchestrator's read-back of each artefact.
+- tester: keep — four preflights plus manual fallbacks, all literal; caught the stale citations before dispatch; never turned a passing check into an approval.
+- coder: keep — phase 1 created exactly three files and phase 2 edited exactly two; the read-back matched its claims line by line.
+- architect: keep — issued a declared-scope green light with all four elements and no veto, traced the requested scope, and found the documentation omission of state `cancelling`.
+- technical-lead: keep — substantive use: proposed one coder in sequential phases, named the `git-ops` whitelist gap and the Windows env-var syntax; did not overstep into deciding.
+- reviewer: keep, still unexercised this period — due at stage 9.
+- git-ops: keep, unexercised this period — its branch-creation gap is known and deferred to the close decision with the user.
+- maintainer: keep, unexercised this period — only needed if `format:check` fails.
+- Generatable roles: still none justified — no new security domain, no documenter need beyond the coder's small doc edits, no fixture need.
+- Team assigned for this task: tester (preflight and verification), architect (green light and conformance), technical-lead (assignment), coder (registers and both fixes), reviewer (stage 9), maintainer only if formatting fails, git-ops at close if the user authorizes a commit or branch.
+- Sequence check: the declared-scope green light panorama was recorded in §9 before any code was delegated and the workflow gates were defined before implementation started; the registers were created only after the green light.
+- Process gap recorded: the delegation count was not tracked during the 0.1.3–0.1.5 sessions (§10 entries 605–619); the count restarted at zero from the last recorded reset and reached 10 in this task.
+- Recurring defect and rule: briefs cited `PLAN.md` line numbers that shifted when `PLAN.md` was appended earlier in the same session (caught by the tester at preflight 21b). Rule adopted: cite `PLAN.md` by heading and use only anchors above the append point (for example `PLAN.md:501`); re-read after every edit.
+- Self-evaluation (eight questions): (1) every concrete write was delegated to a subagent; I only read evidence and edited `PLAN.md`. (2) briefs were executable; 21b needed one fix cycle for stale citations. (3) traceability holds: report → §15.3 findings → fix registers → steps. (4) the architect signed before any code; the technical lead proposed before the coder. (5) budgets held: one fix cycle; this evaluation runs at the trigger, before the next delegation. (6) re-verification was direct reading of the files, not the subagents' claims. (7) the two parallel testers produced small, verifiable outputs. (8) the declared-scope green light with coverage, blind zones and conditions was recorded before delegating code.
+- Workflow review: no amendment proposed; stages 1, 3, 4, 5, 6 and 7 (in progress) were used and none skipped; any change needs the user's approval.
+- Next trigger: periodic evaluation after 10 delegated tasks. Running count resets to 0 with this entry.
+
+### Periodic re-evaluation — 2026-12-17 (second, trigger reached: 10 delegations since the first evaluation)
+
+- **Evidence this period:** preflights/verifications 24a–27 (manual fallback), coder phase 3 (fix_010) whose artefact was verified by reading after an empty final report, two tester verification dispatches (`npm ci` installed 208 packages; typecheck and build exit 0; 19/19 files and 161/161 tests pass; `format:check` failed on 77 files), the maintainer's `npm run format` (77 files processed), and the CRLF diagnosis on this Windows checkout.
+- tester: keep — precise literal evidence; reported the missing `node_modules` blocker without inventing results; caught the wrong citation path at preflight 27.
+- coder: keep, with a recorded reporting failure — phase 3 left the three files and the output was verified by reading, but its final report was empty; the user authorised continuing with verification.
+- maintainer: keep — executed `npm run format` once, edited nothing by hand, stated honestly that a numeric exit code was not exposed.
+- architect: keep — no new use this period; its green light bounds the scope.
+- technical-lead: keep — no new use this period; its assignment and gap notes hold.
+- reviewer: keep, still unexercised — due at stage 9.
+- git-ops: keep, unexercised — commit and branch decision still pending with the user.
+- Generatable roles: still none justified.
+- Team assigned for this task: unchanged (tester, architect, technical-lead, coder, reviewer, maintainer if formatting fails, git-ops at close).
+- Sequence check: the declared-scope green light panorama was recorded in §9 before any code was delegated; the workflow gates were defined before implementation started; edits stayed inside the 10-file scope.
+- Defect of this period: a brief carried a bad path (`maintainer.md` at repo root instead of `.opencode/agents/`); preflight 27 caught it. Rule: resolve every cited path from the repository root before sending the brief.
+- Self-evaluation (eight questions): (1) every write was delegated; the orchestrator read files and edited only `PLAN.md`. (2) briefs were executable after one fix cycle (27). (3) traceability holds. (4) the architect signed before code; the technical lead proposed before the coder. (5) budgets held: one fix cycle; this evaluation runs at the trigger before the next delegation. (6) re-verification was by reading the edited files and the tester's literal evidence. (7) parallel testers were small and verifiable. (8) the declared-scope green light was recorded before delegating code.
+- Workflow review: no amendment proposed.
+- Next trigger: periodic evaluation after 10 delegated tasks. Running count resets to 0 with this entry.
+
+### Periodic re-evaluation — 2026-12-17 (third, trigger reached: 10 delegations since the second evaluation)
+
+- **Evidence this period:** maintainer formatting pass (77 files), git-ops read-only diff characterization, coder phase 4 (live integration test and CHANGELOG), preflights 28–32, three tester runs (unit verification green after formatting; full integration suite with the pre-existing `feature-queries` native-driver crash; pending targeted run).
+- tester: keep — literal evidence throughout; reported the LocalDB prerequisite state and the worker crash precisely.
+- coder: keep — phase 4 created exactly one file and edited `CHANGELOG.md`; its report matched the read-back; earlier empty-report anomaly noted and handled with the user.
+- maintainer: keep — `npm run format` executed once; its effect on line endings was unintended but is a tool effect, not an execution defect; the diagnosis and decision are recorded.
+- git-ops: keep — read-only characterization; accurately reported `git diff --stat` versus the noisy `git status`.
+- architect: keep — no new use; green light remains the bound.
+- technical-lead: keep — no new use.
+- reviewer: keep, still unexercised — next stage.
+- Generatable roles: still none justified.
+- Team assigned for this task: unchanged.
+- Sequence check: the declared-scope green light panorama was recorded in §9 before any code was delegated and the workflow gates were defined before implementation started; edits stayed within the 10-file scope.
+- Defect of this period: the whole-tree formatter flipped the EOL of 70 untouched files in this Windows checkout, producing a noisy `git status`; the decision to run it was taken before measuring EOL. Rule: before running a whole-tree formatter, measure the worktree EOL against Prettier's `endOfLine`, and state how untouched files will be protected.
+- Self-evaluation (eight questions): (1) all writes delegated; the orchestrator read and edited only `PLAN.md`. (2) briefs executable; preflights 28–32 passed without a fix cycle. (3) traceability holds. (4) architect signed before code; technical lead proposed before the coder. (5) budgets held; this evaluation runs at the trigger before the next delegation. (6) re-verification by direct reading and literal tester evidence. (7) parallel testers were small and verifiable. (8) declared-scope green light recorded before code.
+- Workflow review: no amendment proposed.
+- Next trigger: periodic evaluation after 10 delegated tasks. Running count resets to 0 with this entry.
+
+### Periodic re-evaluation — 2026-12-17 (fourth, trigger reached: 10 delegations since the third evaluation)
+
+- **Evidence this period:** manual validation of the third evaluation (preflight 33), targeted live run of `fixes-live.test.ts` (exit 0, 2/2), coder phase 5 (reports to `verificado`), documentation verification (`npm test` 19/19 files, 161/161 tests), git-ops review diff, preflights 34–37, reviewer stage 9 (0 Critical, 0 High, 1 Medium, 3 Low, 1 Nit), and the orchestrator's read-back of every artefact.
+- tester: keep — literal evidence; precise prerequisite and crash reporting; manual validator checks handled without overstating execution.
+- coder: keep — phase 5 touched exactly three docs files and the read-back confirmed every cited line number.
+- reviewer: keep, now exercised — actionable severity-ordered findings; the Medium evidence gap and the Low documentation-accuracy findings were real; it respected the anti-duplication contract.
+- git-ops: keep — read-only diff returned verbatim and status reported accurately.
+- architect: keep — the green light bounded the scope; conformance pending.
+- technical-lead: keep — no new use this period.
+- maintainer: keep — no new use this period.
+- Generatable roles: still none justified.
+- Team assigned for this task: unchanged (tester, architect, technical-lead, coder, reviewer, maintainer, git-ops).
+- Sequence check: the declared-scope green light panorama was recorded in §9 before any code was delegated and the workflow gates were defined before implementation started; edits stayed inside the 10-file scope.
+- Self-evaluation (eight questions): (1) every write was delegated; the orchestrator read files and edited only `PLAN.md`. (2) briefs executable; preflights 33–37 passed without a fix cycle. (3) traceability holds. (4) architect signed before code; technical lead proposed before the coder; the reviewer was engaged after the tester evidence. (5) budgets held; this evaluation runs at the trigger before the next delegation. (6) re-verification by direct reading and literal evidence. (7) parallel testers were small and verifiable. (8) declared-scope green light recorded before code.
+- Workflow review: no amendment proposed.
+- Next trigger: periodic evaluation after 10 delegated tasks. Running count resets to 0 with this entry.
+
+### Stage 10 — conformance verdict, 2026-12-17
+
+- **Verdict: CONFORME CON CONDICIONES.** Session `ses_d7a9df161ffeVVl3jzZzjDQk6j`, brief validated at preflight 42.
+- **No deviations** in boundaries, contracts or recorded decisions: imports stay local (`data/service.ts:1-18`, `export/service.ts:1-11`, `jobs.ts:1-8`); no 0.2.0 module; tools, contracts and `ExportState` unchanged (`jobs.ts:10-11`, `tools.ts:72-105`); architecture claims hold (`docs/architecture/components.md:98`, `docs/architecture/README.md:265-266` vs `service.ts:433-445`); the `cancelling` omission (`docs/architecture/README.md:256-259`) is pre-existing and recorded (`PLAN.md:511`). Modification scope stayed at the 10 files.
+- **Judgements:** the AC-7 deviation does not block — pre-existing native worker crash in `feature-queries.test.ts`, passes alone (3/3), matches the parent `fix_009-integration-native-crash`; the targeted live test passes (2/2); both reports state exit 1 literally. The reviewer Low (`export_status` via `JobManager.get`) does not block: `export_status` is a direct `jobs.get` call (`tools.ts:82-87`). The Nit (3 s wait, `service.ts:350`) is latency only.
+- **Condition:** closure must record AC-7 as partially met (full suite exit 1, pre-existing crash) and must not claim the full integration suite is green.
+
+### Periodic re-evaluation — 2026-12-17 (fifth, trigger reached: 10 delegations since the fourth evaluation)
+
+- **Evidence this period:** manual check of the fourth evaluation (preflight 38), targeted isolated runs (`fixes-live` 2/2; `feature-queries` 3/3), coder phase 6 (wording fixes), post-phase-6 verification (`npm test` 19/19 files, 161/161 tests), reviewer stage 9 (0 Critical, 0 High, 1 Medium, 3 Low, 1 Nit), architect stage 10 (conforme con condiciones), the user's commit decision and preflight 43.
+- tester: keep — literal evidence throughout; reported the pre-existing crash honestly; manual validator checks precise.
+- coder: keep — phase 6 touched exactly two docs files with accurate wording.
+- reviewer: keep — exercised; findings actionable and the two Low documentation findings were real.
+- architect: keep — exercised at stage 10; conforming-with-conditions verdict with explicit judgements.
+- git-ops: keep — exercised read-only (diff); commit pending.
+- maintainer: keep — formatting pass done; technical-lead: keep.
+- Generatable roles: still none justified.
+- Team assigned for this task: unchanged.
+- Sequence check: the declared-scope green light panorama was recorded in §9 before any code was delegated and the workflow gates were defined before implementation started; edits stayed inside the 10-file scope; stages 9 and 10 ran after the tester evidence.
+- Defect of this period: the commit brief carried a typo and paraphrased a design rule as if verbatim; the form-only validator passed it. Rule: quote the design verbatim and re-read the brief before sending.
+- Self-evaluation (eight questions): (1) all writes delegated; the orchestrator read and edited only `PLAN.md`. (2) briefs executable; preflights 38–43 passed; the commit brief was corrected for wording before dispatch. (3) traceability holds. (4) architect signed before code; technical lead proposed before the coder; reviewer and architect conformance used in order. (5) budgets held. (6) re-verification by reading files and literal evidence. (7) parallel testers were small and verifiable. (8) declared-scope green light recorded before code.
+- Workflow review: no amendment proposed.
+- Next trigger: periodic evaluation after 10 delegated tasks. Running count resets to 0 with this entry.
+
 ## 10. Resumable state
 
 - Task state: blocked — updated: 2026-12-12 19:46 UTC — next step: obtain authorized independent validation for the initial record and unblock validation of the first tester brief.
@@ -618,10 +728,170 @@ Rules of this mapping: each PLAN.md section 4 step names its stage; a silent dev
 - **Lanzamiento 0.1.5:** después de revisar el borrador, el usuario autorizó continuar. La reintegración parte del `develop` remoto y conserva los identificadores de árbol de `.agents/` y `.opencode/`.
 - **Cierre de 0.1.5 — etapa 11:** se fusionó el [PR #5](https://github.com/vadidlava/mcp_mssql/pull/5) y se etiquetó `732dbc7` como `v0.1.5`. El [workflow de publicación](https://github.com/vadidlava/mcp_mssql/actions/runs/49943553721) terminó en éxito y npm confirmó `0.1.5` como `latest` con procedencia firmada. El árbol de la etiqueta carece de `.agents/` y `.opencode/`. En la reintegración se verificó que los identificadores de ambos árboles de `develop` coinciden con los anteriores a la fusión. Pasaron sus 152 pruebas.
 
+- **Nueva tarea, 2026-12-17 — verificar el informe de pruebas npm y portar correcciones del repo padre (solo lectura).** Triage: Tier 2 — toca dos servicios (`src/features/data`, `src/features/export`), pruebas, el registro `docs/fixes/` y `CHANGELOG.md`, y cruza sesiones. Flujo: `docs/process/WORKFLOW.md` (v1 rev 3). OS de la sesión: Windows (win32). Plan en §15, pendiente de aprobación del usuario (etapa 4). El repositorio padre `mcp-mssql` (0.2.0, en deprecación) no se modifica.
+- Task state: in progress — updated: 2026-12-17 — next step: el usuario aprueba o edita §15 (etapa 4); después, visto bueno de arquitectura (etapa 5) y asignación del liderazgo técnico (etapa 6) antes de tocar archivos. Delegaciones desde la última evaluación periódica: 0 / trigger 10 (último recuento registrado en `PLAN.md:603`; ninguna despachada en esta tarea).
+- Task state: in progress — updated: 2026-12-17 — §15 aprobado por el usuario tal cual (etapa 4). next step: etapa 5 — validar el brief del arquitecto con el preflight del tester y despacharlo para el panorama y visto bueno de alcance declarado. Delegaciones en esta tarea: preflight 20 (tester) en curso.
+- Correction, 2026-12-17: the preceding line said "preflight 20 (tester) en curso"; **ningún preflight fue despachado** — el mensaje del usuario llegó antes del despacho. Se corrige aquí sin reescribir la fila anterior.
+- **Ampliación autorizada por el usuario, 2026-12-17:** hay un servidor SQL Server de pruebas accesible desde esta máquina y el usuario autoriza configurarlo para ejecutar las pruebas en vivo de los fixes. El plan se amplía en §15.10: la verificación en vivo pasa al alcance.
+- Task state: in progress — updated: 2026-12-17 — next step: validar el brief del arquitecto (etapa 5, con el alcance ampliado a 10 archivos de §15.10) mediante el preflight del tester y despacharlo. Delegaciones en esta tarea: 0 despachadas.
+- Preflight 20 despachado, 2026-12-17: `tester` session `ses_d7af9e009ffej7AYF8xcKmu6rX`, validando por stdin el brief del arquitecto con `.agents/skills/briefing/scripts/validate-brief.py`. Delegaciones desde la última evaluación periódica: 1 / trigger 10.
+- Preflight 20 resultado, 2026-12-17: **no pudo ejecutar**. OS/shell observados: Windows_NT (win32), PowerShell 7.7.1 (pwsh). Comando exacto: `python3 .agents/skills/briefing/scripts/validate-brief.py` (brief por stdin). Salida **9009** con literal «no se encontró Python; ejecutar sin argumentos para instalar desde el Microsoft Store…» — `python3` resuelve al alias de Windows Store, sin intérprete detrás. No se ejecutó ninguna comprobación del validador; conforme a la skill `briefing` («If there is no python3»), se despachó en la misma sesión la comprobación manual de (a)–(d) con la misma regla de stop-and-fix.
+- Preflight 20b resultado, 2026-12-17 (misma sesión `ses_d7af9e009ffej7AYF8xcKmu6rX`): **las cuatro comprobaciones manuales pasan** — (a) bloque «Verifiable items» presente con 6 items ≤ 6; (b) las 17 citas `file:line` existen y alcanzan su línea (contadas por el tester); (c) los 7 encabezados de elemento presentes; (d) ningún archivo pedido para leer fuera de «Pieces read». El validador Python no se ejecutó (alias de Store). El brief queda válido para despacho.
+- Arquitecto despachado (etapa 5), 2026-12-17: `architect` session `ses_d7af7e552ffe6lZyR1gLmNn1mu`, brief validado por el preflight 20/20b, solo lectura, para panorama y visto bueno de alcance declarado de §15 (10 archivos). Delegaciones desde la última evaluación periódica: 2 / trigger 10.
+- Veredicto del arquitecto, 2026-12-17: **DECLARED-SCOPE GREEN LIGHT, sin vetos**; las dos correcciones trazan al informe y al registro; sin sobreingeniería; observación fuera de alcance: `docs/architecture/README.md:256-259` omite el estado `cancelling`. Registro literal en §9. Sesión `ses_d7af7e552ffe6lZyR1gLmNn1mu`.
+- Task state: in progress — updated: 2026-12-17 — next step: comprobar por el tester el registro de §9 contra `check-panorama.py` (manual, sin python3) y validar el brief del liderazgo técnico (etapa 6) antes de despacharlo.
+- Preflight 21a despachado, 2026-12-17: `tester` session `ses_d7af3da73ffe91akQkRcwwRexN`, chequeo manual del registro de §9 con las reglas de `check-panorama.py`. Delegaciones desde la última evaluación periódica: 3 / trigger 10.
+- Preflight 21b despachado, 2026-12-17: `tester` session `ses_d7af3da6fffeOED4yFkIQcSkLU`, validación manual (fallback sin python3) del brief del liderazgo técnico. Delegaciones desde la última evaluación periódica: 4 / trigger 10.
+- Preflight 21a resultado, 2026-12-17 (`ses_d7af3da73ffe91akQkRcwwRexN`): chequeo manual sin python3; **(a)–(d) PASS** sobre el registro nuevo de §9 (`PLAN.md:501-511`): sección 9 existe; línea con DECLARED-SCOPE GREEN LIGHT en `:503`; coverage `:506`, blind zones `:507`, condition `:508`, modification scope `:509`; razón 100 % no attainable `:504`; cita `file:line` `:505`. Nota del tester: la regla de primera coincidencia de `check-panorama.py` seleccionaría `PLAN.md:307` (registro histórico de §13), cuyo bloque se extiende hasta `:512` y también cumple; resultado simulado exit 0. No sustituye a una ejecución del script.
+- Preflight 21b resultado, 2026-12-17 (`ses_d7af3da6fffeOED4yFkIQcSkLU`): comprobaciones (a)–(d) manuales **PASS** (6 items; 7 encabezados; sin descubrimiento), pero el tester señaló citas de línea desfasadas en el brief (`PLAN.md:1227,1258,1316` y `AGENTS.md:46`) por los desplazamientos de §9/§10. **Fix cycle 1:** se corrigen las citas a las líneas vigentes y se reenvía el brief corregido a la misma sesión para re-chequeo; no se despacha hasta el PASS corregido.
+- Task state: in progress — updated: 2026-12-17 — next step: fix cycle 1 del brief del liderazgo técnico (citas corregidas) y re-chequeo en la sesión `ses_d7af3da6fffeOED4yFkIQcSkLU`; después, despacho de la etapa 6.
+- Fix cycle 1 del brief del liderazgo técnico enviado, 2026-12-17: misma sesión `ses_d7af3da6fffeOED4yFkIQcSkLU`, citas corregidas (PLAN.md referido por encabezado salvo `PLAN.md:501`; `AGENTS.md:48`). Delegaciones desde la última evaluación periódica: 5 / trigger 10.
+- Preflight 21b re-chequeo, 2026-12-17 (`ses_d7af3da6fffeOED4yFkIQcSkLU`): **(a)–(d) PASS** manual; 15 citas verificadas y las citas obsoletas desaparecidas. Brief válido para despacho.
+- Liderazgo técnico despachado (etapa 6), 2026-12-17: `technical-lead` session `ses_d7af0d948ffeHEtIioFD6oJMW3`, brief validado por preflight 21b, solo lectura, propuesta de asignación para §15.4 y §15.10. Delegaciones desde la última evaluación periódica: 6 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: leer la propuesta del liderazgo técnico; decidir la asignación (consultando al usuario si implica cambio de roster) y despachar la etapa 7 (abrir registros fix_009/fix_010 e implementar).
+- Task state: in progress — updated: 2026-12-17 — etapa 6 decidida (un coder en fases secuenciales; ver §15.11). next step: validar el brief de la fase 1 (registros fix_009/fix_010) con el tester y despachar al coder.
+- Preflight 22 despachado, 2026-12-17: `tester` session `ses_d7aee5eb7ffe4Z250ga7yk746M`, validación manual (fallback sin python3) del brief de la fase 1 (§15.4 paso 4). Delegaciones desde la última evaluación periódica: 7 / trigger 10.
+- Preflight 22 resultado, 2026-12-17 (`ses_d7aee5eb7ffe4Z250ga7yk746M`): (a)–(d) manual **PASS**; 17 citas verificadas, 6 items, 7 encabezados, sin descubrimiento. Brief válido.
+- Coder despachado, fase 1 (§15.4 paso 4), 2026-12-17: session `ses_d7aecf463ffeE6aFjkpj3SxL5c`, crear los registros `fix_009`/`fix_010` y actualizar `docs/fixes/README.md`. Delegaciones desde la última evaluación periódica: 8 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: leer los tres archivos creados y verificar contenido, índice y ausencia de nombres prohibidos; después validar el brief de la fase 2 (fix_009) y despachar al coder.
+- Fase 1 verificada, 2026-12-17 (lectura directa del orquestador): `docs/fixes/fix_009-data-search-single-column/README.md` (72 líneas, secciones 1–9, `Estado: abierto`, causa en `src/features/data/service.ts:476-481`), `docs/fixes/fix_010-export-cancel-crash/README.md` (83 líneas, secciones 1–9, `Estado: abierto`, causa en `service.ts:155/170`, `index.ts:71-74`, `jobs.ts:169-181/258-267`), `docs/fixes/README.md` con las dos filas nuevas y siguiente libre `fix_011`. Sin nombres prohibidos (usa `mydb`, `dbo.example`, `<repo>`). Paso 4 cumplido.
+- Preflight 23 despachado, 2026-12-17: `tester` session `ses_d7aea61e2ffei6vYmWRtTfHLWf`, validación manual (fallback sin python3) del brief de la fase 2 (fix_009). Delegaciones desde la última evaluación periódica: 9 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: leer el resultado del preflight 23; con PASS, despachar al coder la fase 2 (esa será la delegación 10 y dispara la evaluación periódica antes de la siguiente delegación).
+- Preflight 23 resultado, 2026-12-17 (`ses_d7aea61e2ffei6vYmWRtTfHLWf`): (a)–(d) manual **PASS**; 5 items, 16 citas verificadas, 7 encabezados, sin descubrimiento. Brief válido.
+- Coder despachado, fase 2 (§15.4 paso 5, fix_009), 2026-12-17: session `ses_d7ae8c127ffe42Mg5tzUIUNkNL`, editar solo `src/features/data/service.ts` y `test/services.test.ts`. Delegaciones desde la última evaluación periódica: **10 / trigger 10 — evaluación periódica DUE antes de la siguiente delegación**.
+- Task state: in progress — updated: 2026-12-17 — next step: verificar la fase 2 por lectura; después ejecutar la evaluación periódica (disparador alcanzado) antes de cualquier delegación nueva.
+- Fase 2 verificada, 2026-12-17 (lectura directa del orquestador): `src/features/data/service.ts:476-489` usa la `CASE` única cuando hay una columna y `CONCAT(...)` con dos o más; `test/services.test.ts:206-308` añade el test de una columna y el control de dos columnas. Solo los dos archivos del brief.
+- **Evaluación periódica registrada en §9 el 2026-12-17** (disparador 10/10 alcanzado): veredictos por agente, equipo asignado, chequeo de secuencia, autoevaluación; siguiente disparador: 10 tareas delegadas.
+- Delegations since last periodic evaluation: 0 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: comprobar por el tester el registro de la evaluación (validate-evaluation.py, fallback manual) y validar el brief de la fase 3 (fix_010) antes de despacharlo.
+- Preflight 24a despachado, 2026-12-17: `tester` session `ses_d7ae56c7dffeW5KicLVNJ6YoTi`, chequeo manual del registro de la evaluación periódica (§9/§10) con las reglas de `validate-evaluation.py`. Delegaciones desde la última evaluación periódica: 1 / trigger 10.
+- Preflight 24b despachado, 2026-12-17: `tester` session `ses_d7ae56c76ffevZj6vwCRjCPh91`, validación manual del brief de la fase 3 (fix_010). Delegaciones: 2 / trigger 10.
+- Preflight 24b resultado, 2026-12-17 (`ses_d7ae56c76ffevZj6vwCRjCPh91`): (a)–(d) manual **PASS**; 6 items, 31 citas verificadas, 7 encabezados, sin descubrimiento. Brief válido; queda esperar el resultado 24a antes de despachar al coder.
+- Preflight 24a resultado, 2026-12-17 (`ses_d7ae56c7dffeW5KicLVNJ6YoTi`): (a)–(8) manual **PASS** sobre §9/§10 — 29 líneas de veredicto, equipo asignado, entrada de secuencia, disparador 10, contador 0 < 10; equivalencia simulada: exit 0. Nota: las líneas en español de conteo no las lee `COUNT_RE`; la línea inglesa `Delegations since last periodic evaluation: 0 / trigger 10` sigue vigente en §10.
+- Coder despachado, fase 3 (§15.4 paso 6, fix_010), 2026-12-17: session `ses_d7ae371afffeW4p7vdz2tVkMtG`, editar solo `src/features/export/service.ts`, `src/features/export/jobs.ts` y crear `test/export.test.ts`. Delegaciones desde la última evaluación periódica: 3 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: leer el diff de la fase 3 y verificar por lectura; después fase 4 (test de integración en vivo + CHANGELOG) con brief validado.
+- Fase 3 — **anomalía registrada, 2026-12-17**: el coder (`ses_d7ae371afffeW4p7vdz2tVkMtG`) terminó con retorno vacío («notes: none»), sin el informe que pide el brief. Verificación por lectura del orquestador: los tres archivos muestran trabajo — `src/features/export/service.ts` (helper `destroyReadable` con guarda de oyente/end/destroyed, `failed`/`failure` + `throwIfFailed`, sustituciones en los sitios de destroy), `src/features/export/jobs.ts` (`.catch` en `run` con job `failed`, `.catch` en `cleanup`), `test/export.test.ts` nuevo (497 líneas; cancelación a `cancelled`, abort sin oyente sin `uncaughtException`, timeout, error de request con borrado del parcial, fallo de tarea, cleanup). No se avanza en silencio: según la regla de delegación, se reporta el conflicto al usuario antes de seguir.
+- Decisión del usuario, 2026-12-17: ante el retorno vacío del coder, «Seguir con verificación del tester».
+- Preflight 25 despachado, 2026-12-17: `tester` session `ses_d7acf47a6ffearZeWqUDlq74EW`, validación manual (fallback sin python3) del brief de verificación de las fases 2 y 3. Delegaciones desde la última evaluación periódica: 4 / trigger 10.
+- Preflight 25 resultado, 2026-12-17 (`ses_d7acf47a6ffearZeWqUDlq74EW`): (a)–(d) manual **PASS** (5 items, 0 citas `file:line`, 7 encabezados, sin descubrimiento). Brief válido.
+- Tester despachado, verificación post-implementación de las fases 2 y 3, 2026-12-17: session `ses_d7ace76fcffe8huO8YdadrWh1b`, cinco comandos en orden (`typecheck`, `format:check`, `npm test`, `build`, `git status --porcelain`). Delegaciones desde la última evaluación periódica: 5 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: leer la evidencia literal del tester; si está en verde, validar y despachar la fase 4 (test de integración en vivo + CHANGELOG).
+- Verificación post-implementación (fases 2+3) resultado, 2026-12-17 (`ses_d7ace76fcffe8huO8YdadrWh1b`): OS Windows, shell PowerShell (pwsh). **Los cuatro comandos npm salieron 1 sin ejecutar nada**: `npm run typecheck` → `"tsc" no se reconoce…`; `npm run format:check` → `"prettier" no se reconoce…`; `npm test` → `"vitest" no se reconoce…`; `npm run build` → `"tsc" no se reconoce…`. Causa de entorno: `node_modules` ausente en este checkout (no hay instalación previa). `git status --porcelain` (exit 0): `M PLAN.md`, `M docs/fixes/README.md`, `M src/features/data/service.ts`, `M src/features/export/jobs.ts`, `M src/features/export/service.ts`, `M test/services.test.ts`, `?? docs/fixes/fix_009-data-search-single-column/`, `?? docs/fixes/fix_010-export-cancel-crash/`, `?? test/export.test.ts` — exactamente los archivos del alcance. No es un fallo de código: falta `npm ci` como prerrequisito.
+- Preflight 26 despachado, 2026-12-17: `tester` session `ses_d7acd8891ffewTQq7xcidC6QH3`, validación manual del brief de verificación con `npm ci` como paso previo. Delegaciones desde la última evaluación periódica: 6 / trigger 10.
+- Preflight 26 resultado, 2026-12-17 (`ses_d7acd8891ffewTQq7xcidC6QH3`): (a)–(d) manual **PASS** (6 items, 0 citas `file:line`, 7 encabezados, sin descubrimiento). Brief válido.
+- Tester despachado, verificación con `npm ci` (fases 2 y 3), 2026-12-17: session `ses_d7accdf49ffeAVDttgpgG9E1xf`, seis comandos en orden (`npm ci`, `typecheck`, `format:check`, `npm test`, `build`, `git status --porcelain`). Delegaciones: 7 / trigger 10.
+- Verificación con `npm ci` resultado, 2026-12-17 (`ses_d7accdf49ffeAVDttgpgG9E1xf`): `npm ci` **exit 0** (208 paquetes, 0 vulnerabilidades, 2 warnings de install-scripts: `esbuild`, `msnodesqlv8`); `npm run typecheck` **exit 0**; `npm test` **exit 0** — **19/19 archivos, 161/161 pruebas** (152 previas + 2 de `services.test.ts` + 7 de `export.test.ts`); `npm run build` **exit 0**; `npm run format:check` **exit 1** — `Code style issues found in 77 files`. `git status --porcelain`: los 6 modificados + la carpeta nueva `fix_009` y `fix_010` + `test/export.test.ts`; `package-lock.json` no aparece. Causa del formato: los archivos existentes del checkout Windows están en CRLF (Prettier usa `endOfLine: "lf"` por defecto; el manifiesto solo fija `tabWidth: 4`) y `test/export.test.ts` (LF, sin `\r`) también falla por formato real. `git status` no muestra los 77 porque Git normaliza EOL; el cambio es de contenido de formato en los archivos tocados.
+- Diagnóstico CRLF, 2026-12-17 (lectura del orquestador): `grep '\r$'` encuentra CRLF en `src/features/data/service.ts` y otros fuentes; `test/export.test.ts` no tiene `\r`. No hay `.gitattributes`; `package.json:67-69` fija solo `tabWidth: 4`.
+- Próximo paso: `maintainer` ejecuta `npm run format` (única escritura de su whitelist) para corregir el formato; después nueva verificación completa. Preflight 27 a despachar con el brief del maintainer.
+- Preflight 27 despachado, 2026-12-17: `tester` session `ses_d7aca320fffeCTDMg7s3isZgMX`, validación manual del brief del maintainer (`npm run format`). Delegaciones desde la última evaluación periódica: 8 / trigger 10.
+- Preflight 27 resultado, 2026-12-17 (`ses_d7aca320fffeCTDMg7s3isZgMX`): (a), (c), (d) PASS; **(b) FAIL** — la cita `maintainer.md:20` no resuelve desde la raíz (`maintainer.md` no existe en la raíz; el archivo real es `.opencode/agents/maintainer.md`). **Fix cycle 1:** brief corregido (cita con la ruta real) reenviado a la misma sesión para re-chequeo; no se despacha al maintainer hasta PASS. Delegaciones: 9 / trigger 10.
+- Preflight 27b re-chequeo, 2026-12-17 (`ses_d7aca320fffeCTDMg7s3isZgMX`): **(a)–(d) PASS**; `package.json:42` verificada, `.opencode/agents/maintainer.md:20` existe (no la matchea `CITATION_RE` por empezar con punto). Brief válido.
+- Maintainer despachado, 2026-12-17: session `ses_d7ac8a669ffeYLIUnjGEZzqWWg`, `npm run format` una vez. Delegaciones desde la última evaluación periódica: **10 / trigger 10 — evaluación periódica DUE antes de la siguiente delegación**.
+- Task state: in progress — updated: 2026-12-17 — next step: leer el resultado del maintainer, re-verificar (format:check, typecheck, test, build, git status) y ejecutar la evaluación periódica antes de la siguiente delegación.
+- Maintainer resultado, 2026-12-17 (`ses_d7ac8a669ffeYLIUnjGEZzqWWg`): `npm run format` ejecutado una vez; salida literal con 77 archivos procesados (51 `src/`, 24 `test/`, 3 `scripts/`), sin avisos ni errores; el maintainer declaró que no se expuso código numérico de salida y que no editó a mano.
+- **Evaluación periódica registrada en §9 (segunda, 2026-12-17)**; contador reiniciado.
+- Delegations since last periodic evaluation: 0 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: comprobar por el tester la evaluación (manual) y re-verificar tras el formateo (`format:check`, `typecheck`, `npm test`, `build`, `git status --porcelain`).
+- Preflight 28a despachado, 2026-12-17: `tester` session `ses_d7ac7aa99ffeI4qt7qjk8h4eZF`, chequeo manual de la segunda evaluación periódica con las reglas de `validate-evaluation.py`. Delegaciones: 1 / trigger 10.
+- Preflight 28b despachado, 2026-12-17: `tester` session `ses_d7ac7aa96ffeM9GtZsUQR4EfHl`, validación manual del brief de re-verificación tras el formateo. Delegaciones: 2 / trigger 10.
+- Preflight 28b resultado, 2026-12-17 (`ses_d7ac7aa96ffeM9GtZsUQR4EfHl`): (a)–(d) manual **PASS** (6 items, 0 citas `file:line`, 7 encabezados, sin descubrimiento). Brief válido; espero 28a antes de despachar la verificación.
+- Preflight 28a resultado, 2026-12-17 (`ses_d7ac7aa99ffeI4qt7qjk8h4eZF`): (a)–(h) manual **PASS** — 35 líneas de veredicto, disparador 10, contador 0 < 10, secuencia presente. Brief/registro válidos para seguir.
+- Tester despachado, re-verificación tras el formateo, 2026-12-17: session `ses_d7ac50a58ffegpk0FO1Unbi7KW`, cinco comandos en orden (`format:check`, `typecheck`, `npm test`, `build`, `git status --porcelain`). Delegaciones desde la última evaluación periódica: 3 / trigger 10.
+- Re-verificación resultado, 2026-12-17 (`ses_d7ac50a58ffegpk0FO1Unbi7KW`): `npm run format:check` **0** (`All matched files use Prettier code style!`); `npm run typecheck` **0**; `npm test` **0 — 19/19 archivos, 161/161 pruebas**; `npm run build` **0**; `git status --porcelain` **0**, pero ahora lista **76 archivos ` M`** (todos los `.ts`/`.mjs` formateados, incluidos no tocados) más las 3 entradas nuevas. `package-lock.json` sigue sin aparecer.
+- Diagnóstico EOL, 2026-12-17: el `npm run format` convirtió los archivos de CRLF a LF (`grep '\r$'` ya no encuentra coincidencias en `src`); `git status` los reporta como modificados porque el repo no normaliza EOL (sin `.gitattributes`; `.git/config` y `~/.gitconfig` sin `autocrlf`). **Problema abierto:** 76 archivos modificados fuera del alcance de 10; hay que caracterizar el diff (¿solo finales de línea?) y restaurar los no tocados antes de cerrar, sin tocar `main`.
+- Próximo paso: evidencia de git-ops (diff con y sin `--ignore-cr-at-eol`) con brief validado por preflight 29.
+- Preflight 29 despachado, 2026-12-17: `tester` session `ses_d7ac261f0ffe3QqUn2SKURhKA2`, validación manual del brief de git-ops para caracterizar el diff post-formateo. Delegaciones desde la última evaluación periódica: 4 / trigger 10.
+- Preflight 29 resultado, 2026-12-17 (`ses_d7ac261f0ffe3QqUn2SKURhKA2`): (a)–(d) manual **PASS** (5 items, 3 citas verificadas, 7 encabezados, sin descubrimiento). Brief válido.
+- git-ops despachado, caracterización del diff post-formateo, 2026-12-17: session `ses_d7ac142dcffe2BrmEACCfXwqJT`, siete comandos de solo lectura. Delegaciones desde la última evaluación periódica: 5 / trigger 10.
+- git-ops resultado, 2026-12-17 (`ses_d7ac142dcffe2BrmEACCfXwqJT`): siete comandos exit 0, solo lectura, rama `develop` sin cambios; PowerShell. `git status --porcelain`: 76 ` M` + 3 `??`. **`git diff --stat` muestra solo 6 archivos con cambios de contenido** — `PLAN.md` (+237), `docs/fixes/README.md` (4), `src/features/data/service.ts` (16), `src/features/export/jobs.ts` (25), `src/features/export/service.ts` (113), `test/services.test.ts` (104) — e idéntico con `--ignore-cr-at-eol`. `git diff --numstat -- src/core/config.ts` (no tocado) vacío en ambos modos; `src/features/data/service.ts` 10/6 en ambos. Git avisa 74 veces «LF will be replaced by CRLF the next time Git touches it».
+- Conclusión EOL: los 70 archivos extra que `git status` lista como `M` no tienen diff de contenido en `git diff`; el formateo dejó el árbol en LF y Git los marca por EOL. No se restauran (volver a CRLF rompería `format:check` por EOL); un commit, si el usuario lo autoriza, añadirá solo rutas explícitas del alcance (sin `-A`).
+- Próximo paso: validar y despachar la fase 4 (integración en vivo + CHANGELOG) con preflight 30.
+- Preflight 30 despachado, 2026-12-17: `tester` session `ses_d7abf3254ffebtU21Mrckz4kpl`, validación manual del brief de la fase 4 (`test/integration/fixes-live.test.ts` + `CHANGELOG.md`). Delegaciones desde la última evaluación periódica: 6 / trigger 10.
+- Preflight 30 resultado, 2026-12-17 (`ses_d7abf3254ffebtU21Mrckz4kpl`): (a)–(d) manual **PASS**; 6 items, 24 citas verificadas, 7 encabezados, sin descubrimiento. Brief válido.
+- Coder despachado, fase 4 (§15.4 paso 12), 2026-12-17: session `ses_d7abe35f6ffe0RPFEN2mfG40Qe`, crear `test/integration/fixes-live.test.ts` y editar `CHANGELOG.md`. Delegaciones desde la última evaluación periódica: 7 / trigger 10.
+- Fase 4 verificada, 2026-12-17 (lectura directa del orquestador): `test/integration/fixes-live.test.ts` (174 líneas) con `describe.skipIf(!enabled)` (`:52`), base `mcp_it_` desechable con `dbo.mcp_it_probe` y dos filas (`:67-80`), `ConfigLoader.load` en readonly (`:82-92`), `afterAll` con `closeAll` + `dropDatabase` + limpieza del temp (`:107-121`), test `data_search` una columna (`:123-138`) y test `export_cancel` con colectores y estado terminal `cancelled` (`:140-172`). `CHANGELOG.md:9-14` con `### Fixed` y entradas `fix_009`/`fix_010`. `vitest.config.ts:5` excluye `test/integration/**` de `npm test`. Solo esos dos archivos.
+- Próximo paso: validar por preflight 31 y despachar la verificación final (unidad tras la fase 4 + `npm run test:integration` con las variables de LocalDB).
+- Preflight 31 despachado, 2026-12-17: `tester` session `ses_d7abb5a40ffeta7MEEpICxk4BZ`, validación manual del brief de verificación final (unidad + integración LocalDB). Delegaciones desde la última evaluación periódica: 8 / trigger 10.
+- Preflight 31 resultado, 2026-12-17 (`ses_d7abb5a40ffeta7MEEpICxk4BZ`): (a)–(d) manual **PASS** (6 items, 4 citas verificadas, 7 encabezados, sin descubrimiento). Brief válido.
+- Tester despachado, verificación final tras la fase 4 + integración LocalDB, 2026-12-17: session `ses_d7aba996affeQl6q9IAFqYUWci`, seis comandos con `MSSQL_TEST_SERVER=(localdb)\MSSQLLocalDB` y `MSSQL_TEST_ALLOW_WRITES=1`. Delegaciones desde la última evaluación periódica: 9 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: leer la evidencia literal (unidad y suite de integración); si verde, etapa 9 (reviewer) con el diff; si falla, fix cycle.
+- Verificación final resultado, 2026-12-17 (`ses_d7aba996affeQl6q9IAFqYUWci`): Windows (win32), PowerShell (pwsh). `npm run typecheck` **0**; `npm run format:check` **0** (`All matched files use Prettier code style!`); `npm test` **0** — **19/19 archivos, 161/161 pruebas**; `npm run build` **0**; `npm run test:integration` (con `MSSQL_TEST_SERVER=(localdb)\MSSQLLocalDB`, `MSSQL_TEST_ALLOW_WRITES=1`) **exit 1** — LocalDB/`sqlcmd`/ODBC Driver 17 presentes, suite ejecutada: `Test Files 3 passed (4)`, `Tests 11 passed (13)`, `Errors 1 error`: el worker de `test/integration/feature-queries.test.ts` (archivo preexistente, no tocado) salió con código **3221225477** (access violation del driver nativo ODBC, el fallo conocido del repo padre `fix_009-integration-native-crash`, fuera de este alcance); `git status --porcelain` con las 4 entradas nuevas y los `M` de EOL; `package-lock.json` no aparece. No confirma aún si `fixes-live.test.ts` quedó entre los 3 archivos que pasaron.
+- Próximo paso: ejecución dirigida de `test/integration/fixes-live.test.ts` (mismas variables LocalDB) con brief validado por preflight 32; después etapa 9 (reviewer).
+- Preflight 32 despachado, 2026-12-17: `tester` session `ses_d7ab8037fffeHHUY8TAUQPhzVj`, validación manual del brief de ejecución dirigida de `fixes-live.test.ts`. Delegaciones desde la última evaluación periódica: **10 / trigger 10 — evaluación periódica DUE antes de la siguiente delegación**.
+- Preflight 32 resultado, 2026-12-17 (`ses_d7ab8037fffeHHUY8TAUQPhzVj`): (a)–(d) manual **PASS** (6 citas verificadas, 4 items, 7 encabezados, sin descubrimiento). Brief válido.
+- **Tercera evaluación periódica registrada en §9 (2026-12-17 actual)**; contador reiniciado.
+- Delegations since last periodic evaluation: 0 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: comprobar por el tester la tercera evaluación (manual) y despachar la ejecución dirigida de `fixes-live.test.ts` (brief ya validado en preflight 32).
+- Preflight 33 despachado, 2026-12-17: `tester` session `ses_d7ab70dd0ffe6H89J15oK42Uf5`, chequeo manual de la tercera evaluación periódica con las reglas de `validate-evaluation.py`. Delegaciones desde la última evaluación periódica: 1 / trigger 10.
+- Preflight 33 resultado, 2026-12-17 (`ses_d7ab70dd0ffe6H89J15oK42Uf5`): (a)–(h) manual **PASS** — 42 líneas de veredicto, disparador 10, contador 0 < 10, secuencia presente. Registro válido.
+- Tester despachado, ejecución dirigida de `test/integration/fixes-live.test.ts` (LocalDB), 2026-12-17: session `ses_d7ab2ef59ffeAsaX762tuqW240`. Delegaciones desde la última evaluación periódica: 2 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: leer la evidencia de la ejecución dirigida; si 2/2 pruebas pasan, preparar etapa 9 (reviewer) con el diff.
+- Ejecución dirigida resultado, 2026-12-17 (`ses_d7ab2ef59ffeAsaX762tuqW240`): Windows NT 10.0.26300.0 (win32), PowerShell 7.7.1. `npm run test:integration -- test/integration/fixes-live.test.ts` con `MSSQL_TEST_SERVER=(localdb)\MSSQLLocalDB` y `MSSQL_TEST_ALLOW_WRITES=1` → **exit 0**, `Test Files 1 passed (1)`, `Tests 2 passed (2)`; ambos casos (`fixes-live.test.ts:123` y `:140`) corrieron y pasaron. `git status --porcelain` exit 0: 78 ` M` (incluye EOL y los archivos del alcance) + 4 `??` (`fix_009/`, `fix_010/`, `test/export.test.ts`, `test/integration/fixes-live.test.ts`); `package-lock.json` no aparece. Prerrequisitos LocalDB/`sqlcmd`/ODBC 17 no probados por comando separado; su presencia se infiere de que las 2 pruebas corrieron y pasaron en vez de saltarse.
+- Fase 5 (paso 10 de §15.4): actualizar los dos reportes y el índice a `verificado` con la evidencia; brief a validar por preflight 34.
+- Preflight 34 despachado, 2026-12-17: `tester` session `ses_d7ab1f377ffemdCR5TpdZXiuE5`, validación manual del brief de la fase 5 (reportes e índice a `verificado`). Delegaciones desde la última evaluación periódica: 3 / trigger 10.
+- Preflight 34 resultado, 2026-12-17 (`ses_d7ab1f377ffemdCR5TpdZXiuE5`): (a)–(d) manual **PASS** (5 items, 10 citas verificadas, 7 encabezados, sin descubrimiento). Brief válido.
+- Coder despachado, fase 5 (§15.4 paso 10), 2026-12-17: session `ses_d7ab0f6faffeHzs602rzfcF6ho`, actualizar los dos reportes y el índice a `verificado`. Delegaciones desde la última evaluación periódica: 4 / trigger 10.
+- Fase 5 verificada, 2026-12-17 (lectura directa del orquestador): ambos reportes con `**Estado:** verificado`, fechas 2026-12-17, `**Verificación:**` con la evidencia, secciones 4/6/7/9 actualizadas; citas comprobadas contra los archivos (`test/export.test.ts:203,249,281,313,356,391,437`; `test/services.test.ts:206,254`; `test/integration/fixes-live.test.ts:123,140`); `docs/fixes/README.md:18-19` con `verificado`, Corregido/Verificado 2026-12-17, Release `—`, próximo libre `fix_011`.
+- Preflight 35 despachado, 2026-12-17: `tester` session `ses_d7aaefcadfferhnygiLSADgYCy`, validación manual del brief de verificación documental (`npm test` + `git status`). Delegaciones desde la última evaluación periódica: 5 / trigger 10.
+- Preflight 35 resultado, 2026-12-17 (`ses_d7aaefcadfferhnygiLSADgYCy`): (a)–(d) manual **PASS** (3 items, 5 citas verificadas, 7 encabezados, sin descubrimiento). Brief válido; espero 36 para despachar verificación y diff.
+- Preflight 36 despachado, 2026-12-17: `tester` session `ses_d7aaefca6ffeir4YVu7alhDOA6`, validación manual del brief de git-ops para devolver el diff de revisión. Delegaciones: 6 / trigger 10.
+- Preflight 36 resultado, 2026-12-17 (`ses_d7aaefca6ffeir4YVu7alhDOA6`): (a)–(d) manual **PASS** (3 items, 5 citas verificadas, 7 encabezados, sin descubrimiento). Brief válido.
+- Tester despachado, verificación tras la fase 5 (`npm test` + `git status --porcelain`), 2026-12-17: session `ses_d7aadfcd7ffeS28T0c23oiurLQ`. Delegaciones desde la última evaluación periódica: 7 / trigger 10.
+- git-ops despachado, diff de revisión (solo lectura), 2026-12-17: session `ses_d7aadfcd4ffetu7eUSU3aI3oBs`. Delegaciones desde la última evaluación periódica: 8 / trigger 10.
+- git-ops resultado (diff de revisión) — no completado en el registro: ver entrada siguiente.
+- git-ops resultado, 2026-12-17 (`ses_d7aadfcd4ffetu7eUSU3aI3oBs`): Windows, PowerShell; rama `develop`; sin comandos de escritura. `git diff -- CHANGELOG.md docs/fixes/README.md src/features/data/service.ts src/features/export/jobs.ts src/features/export/service.ts test/services.test.ts` exit 0 y **diff literal completo devuelto** (6 archivos: CHANGELOG +2 entradas `fix_009`/`fix_010`; docs/fixes/README filas 18-19 `verificado` y próximo `fix_011`; data/service `matchedClauses`/`matchedExpression`; export/jobs `.catch` en `run` y `cleanup`; export/service `destroyReadable`, `failed`/`failure`, `throwIfFailed`; test/services dos tests). `git status --porcelain` exit 0: 78 ` M` + 4 `??` (`fix_009/`, `fix_010/`, `test/export.test.ts`, `test/integration/fixes-live.test.ts`). Avisos de Git «LF will be replaced by CRLF». Diff listo para el reviewer.
+- Tester verificación documental resultado, 2026-12-17 (`ses_d7aadfcd7ffeS28T0c23oiurLQ`): `npm test` **exit 0** — **19/19 archivos, 161/161 pruebas** (docs, fix-reports y genericity incluidos); `git status --porcelain` exit 0 (78 ` M` + 4 `??`); `package-lock.json` no aparece.
+- Preflight 37 despachado, 2026-12-17: `tester` session `ses_d7aac286dffe78W8AiOOYigVKv`, validación manual del brief del reviewer (diff + criterios AC-1..AC-8 + evidencia). Delegaciones desde la última evaluación periódica: 9 / trigger 10.
+- Preflight 37 resultado, 2026-12-17 (`ses_d7aac286dffe78W8AiOOYigVKv`): (a)–(d) manual **PASS** (5 items, 8 citas verificadas, 7 encabezados, sin descubrimiento). Brief válido.
+- Reviewer despachado, etapa 9, 2026-12-17: session `ses_d7aaa84cdffeN7ahbgb2pLlw62`, revisión del diff + cuatro archivos nuevos contra AC-1..AC-8 y la evidencia. Delegaciones desde la última evaluación periódica: **10 / trigger 10 — evaluación periódica DUE antes de la siguiente delegación**.
+- Revisión etapa 9 resultado, 2026-12-17 (`ses_d7aaa84cdffeN7ahbgb2pLlw62`): **0 Critical, 0 High, 1 Medium, 3 Low, 1 Nit**; veredicto «approve with nits». Medium: AC-7 no se cumple literalmente (suite completa exit 1); propone aislar `test/integration/feature-queries.test.ts` con las variables LocalDB. Low: dos notas «fallan antes del arreglo» sobre-afirmadas (`docs/fixes/fix_009-data-search-single-column/README.md:59` — solo el primer test fallaba antes, por la aserción `CONCAT(`; `docs/fixes/fix_010-export-cancel-crash/README.md:78` — enumerar cuáles fallaban antes) y `export_status` evidenciado vía `JobManager.get`; Nit: el test de abort espera el `delay(3000)`. AC-1..AC-5 y AC-8 cumplidos; AC-6 a confirmar por el orquestador.
+- AC-6 confirmado por lectura del orquestador, 2026-12-17: `.git/refs/heads/main` sigue en `732dbc7…` y `package.json:4` sigue `0.1.5`; sin bump, tag ni publicación.
+- **Cuarta evaluación periódica registrada en §9 (2026-12-17 actual)**; contador reiniciado.
+- Delegations since last periodic evaluation: 0 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: comprobar la cuarta evaluación (manual), aislar `feature-queries.test.ts` (AC-7), corregir las notas documentales (fase 6) y después etapa 10 (arquitecto).
+- Preflight 38 despachado, 2026-12-17: `tester` session `ses_d7aa61356ffeBE7hsmJTmtUEWi`, chequeo manual de la cuarta evaluación. Delegaciones desde la última evaluación periódica: 1 / trigger 10.
+- Preflight 39 despachado, 2026-12-17: `tester` session `ses_d7aa61356ffdP5OrMaidKODo8u`, validación manual del brief para aislar `test/integration/feature-queries.test.ts` (AC-7). Delegaciones: 2 / trigger 10.
+- Preflight 39 resultado, 2026-12-17 (`ses_d7aa61356ffdP5OrMaidKODo8u`): (a)–(d) manual **PASS** (3 items, 4 citas verificadas, 7 encabezados, sin descubrimiento). Brief válido.
+- Preflight 40 despachado, 2026-12-17: `tester` session `ses_d7aa61306ffe0EXpmuIae1SI1V`, validación manual del brief de la fase 6 (corrección de notas sobre-afirmadas). Delegaciones: 3 / trigger 10.
+- Preflight 40 resultado, 2026-12-17 (`ses_d7aa61306ffe0EXpmuIae1SI1V`): (a)–(d) manual **PASS** (4 items, 8 citas verificadas, 7 encabezados, sin descubrimiento). Brief válido; espero 38 (evaluación) antes de despachar.
+- Preflight 38 resultado, 2026-12-17 (`ses_d7aa61356ffeBE7hsmJTmtUEWi`): (a)–(h) manual **PASS** — 49 líneas de veredicto, disparador 10, contador 0 < 10, secuencia presente. Evaluación válida.
+- Tester despachado, ejecución aislada de `test/integration/feature-queries.test.ts` (AC-7), 2026-12-17: session `ses_d7aa1e02bffebdg2LBWuXD6aEU`. Delegaciones desde la última evaluación periódica: 4 / trigger 10.
+- Coder despachado, fase 6 (corrección de las notas sobre-afirmadas), 2026-12-17: session `ses_d7aa1e027ffeSxsr8tlXG7eHhe`. Delegaciones desde la última evaluación periódica: 5 / trigger 10.
+- Fase 6 verificada, 2026-12-17 (lectura directa del orquestador): `fix_009` §6 línea 59 y `fix_010` §6 línea 78 corregidas según los hallazgos Low del reviewer; cabeceras, fechas, enlaces y estado intactos; solo esos dos archivos.
+- Ejecución aislada de `feature-queries.test.ts` resultado, 2026-12-17 (`ses_d7aa1e02bffebdg2LBWuXD6aEU`): **exit 0**, `Test Files 1 passed (1)`, `Tests 3 passed (3)`; el worker crash 3221225477 **no se reprodujo** en ejecución aislada → confirma fallo intermitente del driver nativo en la ejecución conjunta (conocido del repo padre), no causado por el cambio. AC-7: los casos nuevos pasan en vivo (`fixes-live` 2/2), el archivo preexistente pasa aislado (3/3); la suite completa permanece intermitente por ese fallo preexistente.
+- Próximo paso: validar por preflights 41 y 42 el brief de verificación tras la fase 6 y el brief de la etapa 10 (arquitecto).
+- Preflight 41 despachado, 2026-12-17: `tester` session `ses_d7aa0bb1fffeSxN0yeyhYXoKTn`, validación manual del brief de verificación tras la fase 6. Delegaciones desde la última evaluación periódica: 6 / trigger 10.
+- Preflight 41 resultado, 2026-12-17 (`ses_d7aa0bb1fffeSxN0yeyhYXoKTn`): (a)–(d) manual **PASS** (3 items, 5 citas verificadas, 7 encabezados, sin descubrimiento). Brief válido.
+- Preflight 42 despachado, 2026-12-17: `tester` session `ses_d7aa0bb12ffeAk54qtQt1KYOgk`, validación manual del brief de la etapa 10 (conformidad del arquitecto). Delegaciones: 7 / trigger 10.
+- Preflight 42 resultado, 2026-12-17 (`ses_d7aa0bb12ffeAk54qtQt1KYOgk`): (a)–(d) manual **PASS** (6 items, 11 citas verificadas, 7 encabezados). Observación no bloqueante del tester: `test/services.test.ts` se examina por el arquitecto pero no figura en «Pieces read» (el validador no lo marca; el orquestador ya lo leyó).
+- Tester despachado, verificación tras la fase 6 (`npm test` + `git status`), 2026-12-17: session `ses_d7a9f348dffez6N3H2K184bGo5`. Delegaciones desde la última evaluación periódica: 8 / trigger 10.
+- Verificación tras fase 6 resultado, 2026-12-17 (`ses_d7a9f348dffez6N3H2K184bGo5`): `npm test` **exit 0**, **19/19 archivos, 161/161 pruebas**; `git status --porcelain` exit 0 (mismas 78 ` M` + 4 `??`); `package-lock.json` no aparece.
+- Arquitecto despachado, etapa 10 (conformidad post-implementación), 2026-12-17: session `ses_d7a9df161ffeVVl3jzZzjDQk6j`, brief validado en preflight 42. Delegaciones desde la última evaluación periódica: 9 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: leer el veredicto de conformidad; si es conforme (o con condiciones aplicables), cerrar §15: tick de pasos, §10/§11 y decisión de commit con el usuario.
+- Conformidad etapa 10 resultado, 2026-12-17 (`ses_d7a9df161ffeVVl3jzZzjDQk6j`): **CONFORME CON CONDICIONES**; sin desviaciones; condición: registrar AC-7 como parcial (suite completa exit 1 por crash preexistente) y no declarar verde la suite completa. Condición cumplida en §15.12.
+- Delegations since last periodic evaluation: 9 / trigger 10.
+- Task state: done — updated: 2026-12-17 — §15 cerrado (fix_009 y fix_010 verificados y conformes; AC-7 parcial por condición). next step: el usuario decide si se hace commit en `develop` (rutas explícitas; sin rama nueva por whitelist de git-ops) o se deja el árbol de trabajo sin confirmar.
+- Decisión del usuario, 2026-12-17: **commit en `develop` de los 10 archivos + `PLAN.md`**.
+- Preflight 43 despachado, 2026-12-17: `tester` session `ses_d7a3c943fffeIJYve3zAW42Jh2`, validación manual del brief de commit de git-ops. Delegaciones desde la última evaluación periódica: **10 / trigger 10 — evaluación periódica DUE antes de la siguiente delegación**.
+- Preflight 43 resultado, 2026-12-17 (`ses_d7a3c943fffeIJYve3zAW42Jh2`): (a)–(d) manual **PASS** en forma (5 items, 4 citas verificadas, 7 encabezados). El orquestador detectó después una errata («wwlist») y una paráfrasis presentada como cita de `git-ops.md` → brief corregido (cita verbatim de `git-ops.md:151-154` y `docs/process/BRANCHING.md:47`) y a re-validar (fix cycle 1); no se despacha al git-ops hasta PASS.
+- **Quinta evaluación periódica registrada en §9 (2026-12-17 actual)**; contador reiniciado.
+- Delegations since last periodic evaluation: 0 / trigger 10.
+- Próximo paso: revalidar el brief de commit corregido (preflight 44) y comprobar la quinta evaluación (preflight 45); después despachar el commit a git-ops.
+- Preflight 44 despachado, 2026-12-17: `tester` session `ses_d7a3b261fffevwqWAwiod52sAN`, validación manual del brief de commit corregido (citas verbatim de `git-ops.md:151` y `BRANCHING.md:47`). Delegaciones desde la última evaluación periódica: 1 / trigger 10.
+- Preflight 44 resultado, 2026-12-17 (`ses_d7a3b261fffevwqWAwiod52sAN`): (a)–(d) manual **PASS** (5 items, 6 citas verificadas, 7 encabezados, sin descubrimiento). Brief de commit válido; espero 45 (evaluación).
+- Preflight 45 despachado, 2026-12-17: `tester` session `ses_d7a3b261cffewlDFxh45uhAxQv`, chequeo manual de la quinta evaluación con `validate-evaluation.py`. Delegaciones: 2 / trigger 10.
+- Preflight 45 resultado, 2026-12-17 (`ses_d7a3b261cffewlDFxh45uhAxQv`): (a)–(h) manual **PASS** — 54 líneas de veredicto, disparador 10, contador 0 < 10, secuencia presente. Evaluación válida.
+- git-ops despachado, commit en `develop` (11 rutas explícitas, mensaje exacto, sin push), 2026-12-17: session `ses_d7a39c054ffeE1ypIpmIlOTEof`. Delegaciones desde la última evaluación periódica: 3 / trigger 10.
+- Task state: in progress — updated: 2026-12-17 — next step: verificar el commit por lectura de `.git/refs/heads/develop` y `.git/logs/HEAD`, y reportar el cierre.
+
 ## 11. Learning from this plan
 
 - Defect reports, changelog sections and Git publication are different evidence; do not infer release state from version strings alone.
 - Planned checks and historical test counts are not current verification.
+- On a Windows checkout without `.gitattributes`, `npm run format` can convert CRLF worktree files to LF and inflate `git status`; check EOL against Prettier `endOfLine` first and use `git diff --stat` to separate content from EOL noise.
+- A regression test must assert the failing artefact; a mock reader cannot reproduce a server error by itself.
+- Validators that need `python3` run only through the documented manual fallback on this machine (`python3` is the Windows Store alias, exit 9009).
+- The opt-in LocalDB integration suite has a pre-existing intermittent native-driver worker crash (`3221225477`) in `feature-queries.test.ts`; targeted runs pass and are the clean evidence for new cases.
 
 ## 12. Quality gate and gap-check
 
@@ -1198,3 +1468,124 @@ Read, in this order: `PLAN.md` §0 (detections), the last entry of §9 (periodic
 **Decisions that must not be reversed without the user:** npmjs.org is the only registry (GitHub Packages rejected — it demands a token even for public packages); the release workflow is separate from the development workflow (the user asked for this and accepted it is not adopted yet); `main` receives no direct commit.
 
 **First action of the next session:** read §10, confirm the state above still holds (`git status`, `git log`, `npm view`), and then start with item 1 of the backlog.
+
+## 15. Plan — informe de pruebas npm 2026-12-17: verificación y backport de correcciones
+
+Abierto 2026-12-17 a petición del usuario. Tier 2: toca dos servicios (`src/features/data`, `src/features/export`), pruebas, el registro `docs/fixes/` y `CHANGELOG.md`; cruza sesiones. Flujo: `docs/process/WORKFLOW.md` (v1 rev 3). OS de esta sesión: Windows (win32). **Estado: borrador — pendiente de aprobación del usuario (etapa 4).**
+
+### 15.1 Objective
+
+Verificar, contra el código de este repositorio (`develop`, versión 0.1.5), el informe externo de pruebas del paquete npm `@vadidlava/mssql-mcp@0.1.5` (`2026-12-17-pruebas-mcp-npm.md`, §7 y §8), y portar desde el repositorio padre `mcp-mssql` (0.2.0, en deprecación, **solo lectura**) las correcciones que sean viables, dejando este repositorio como principal y sin tocar `main`.
+
+### 15.2 Non-goals
+
+- No se escribe nada en el repositorio padre `mcp-mssql`: es solo fuente de lectura.
+- No hay release, bump de versión, tag ni publicación en npm.
+- No se porta funcionalidad 0.2.0 ajena al informe (`GO` batches, `batch_validate`, `duplicateColumns`, fences `realpath`, `procedure_exec` sin allow-list, etc.).
+- No hay verificación en vivo contra SQL Server en esta tarea: los fixes quedarán en estado `resuelto`, no `verificado`.
+- No se cambia la identidad npm, el perfil de permisos ni el flujo de trabajo.
+
+### 15.3 Evidence (verificación del informe)
+
+- El informe es externo al repo; se cita como fuente: `2026-12-17-pruebas-mcp-npm.md` §7 y §8.
+- **Hallazgo 1 — `data_search` con una sola columna en `columns`: confirmado, real, y NO corregido en el repo padre.** Este repo: `src/features/data/service.ts:476-481` construye `CONCAT(...)` con un solo argumento cuando `searchColumns.length === 1` (SQL Server responde «The concat function requires 2 to 254 arguments.»). El fallo no está registrado en `docs/fixes/` (próximo número libre `fix_009`, `docs/fixes/README.md:19`). Repo padre: `src/features/data/service.ts:351-353` tiene exactamente el mismo código — no hay corrección que portar; se corrige aquí como `fix_009`.
+- **Hallazgo 2 — `export_cancel` deja el job en `cancelling`, `export_status` se cuelga y stderr `[mssql-mcp] ERROR Uncaught exception {"code":"QUERY_ERROR","message":"Export cancelled."}`: confirmado.**
+  - `src/features/export/service.ts:155` y `:170` llaman `readable.destroy(new Error("Export cancelled."))` y `readable.destroy(new Error("Export timed out."))` sin comprobar si el stream tiene oyente de `error`; entre la creación del stream (`:173`) y el `for await` (`:207`) no hay ninguno, y tras el bucle tampoco. Node convierte un evento `error` sin oyente en excepción no capturada.
+  - `src/index.ts:71-74` registra ese evento como `Uncaught exception` mediante `ErrorMapper.toPublicError` y apaga el proceso con código 1; `ErrorMapper.mapSqlError` (`src/core/errors.ts:174-177`) clasifica un `Error` plano como `QUERY_ERROR` y conserva el mensaje — el literal exacto del informe.
+  - `src/features/export/jobs.ts:169-181` deja `state: "cancelling"`; solo el `catch` de `run()` (`:258-267`) lo lleva a `cancelled`, y el proceso muere antes. El `export_status` pendiente se cuelga porque el proceso que lo atiende ya no existe.
+  - Repo padre: `src/features/export/service.ts:208-236` (`destroyReadable`) explica y corrige precisamente este mecanismo; `jobs.ts:137-151` añade `.catch` a la tarea de `run` y `:268-270` a `cleanup`. Es la fuente de la corrección.
+- **Hallazgo 3 — `object_diff` con origen = destino devuelve `VALIDATION_ERROR`: no es un defecto**; es validación deliberada en `src/features/catalog/service.ts:591`, idéntica en el repo padre (`src/features/catalog/service.ts:427`).
+- **Hallazgo 4 — demora de `export_status`:** consecuencia del hallazgo 2 (mismo proceso caído), no defecto independiente.
+- **§5 del informe (entrada `_npx` incompleta):** caché de npm en el entorno de prueba, no del paquete; sin cambio en el repo.
+- **Viabilidad del backport:** copiar literalmente `src/features/export/service.ts` del padre NO es viable: depende de módulos ausentes aquí (`Async`, `JsonValues`, `ErrorMapper.isSuppressibleCancellation`/`isCancelledAppError`, `RowStream.cancelRequest`, fences `realpath`, `duplicateColumns`) y de otra estructura. SÍ es viable un backport acotado de los mecanismos que atacan el fallo, adaptado a este código y con pruebas unitarias nuevas.
+- Estado local verificado por lectura: rama `develop` = `f5abe46`, `main` = `732dbc7`, `package.json:4` = `0.1.5`; el repo padre está en `0.2.0`.
+
+### 15.4 Steps — cada uno nombra etapa y dueño
+
+| # | Etapa | Dueño | Acción |
+|---|---|---|---|
+| 1 | 3 → 4 | Orchestrator → **User** | Este plan; el usuario lo aprueba o lo edita |
+| 2 | 5 | Architect | Panorama y visto bueno de alcance declarado sobre el conjunto exacto de archivos de §15.4.1; sin cambios en `main` |
+| 3 | 6 | Technical-lead | Propuesta de asignación (rol, razón y riesgo por paso) |
+| 4 | 7 | Coder | Abrir `docs/fixes/fix_009-data-search-single-column/README.md` y `docs/fixes/fix_010-export-cancel-crash/README.md` desde `_template.md`, dos filas en `docs/fixes/README.md` y próximo libre `fix_011`; `Estado: abierto` |
+| 5 | 7 | Coder | `fix_009`: `src/features/data/service.ts` — expresión de columnas coincidentes válida con una sola columna (sin `CONCAT` de un argumento) y test unitario nuevo que falla antes y pasa después |
+| 6 | 7 | Coder | `fix_010`: `src/features/export/service.ts` y `src/features/export/jobs.ts` — backport acotado de la destrucción segura del stream (sin excepción no capturada) y de la guarda de la tarea/cleanup; el job cancelado alcanza estado terminal `cancelled`; tests unitarios nuevos |
+| 7 | 8 | Tester | `npm run typecheck`, `npm run format:check`, `npm test`, `npm run build`; salida literal |
+| 8 | 9 | Reviewer | Revisión del diff contra §15.5 y la evidencia del tester |
+| 9 | 10 | Architect | Veredicto de conformidad |
+| 10 | 7 → 8 | Coder → Tester | Pasar los dos reportes a `Estado: resuelto` con la evidencia unitaria y re-correr la verificación |
+| 11 | 11 | Orchestrator | Informe, `PLAN.md` §10 y §11; el commit/branch en `develop` se confirma con el usuario al cierre según BRANCHING |
+
+**15.4.1 — Archivos previstos (el arquitecto fija el alcance; cualquier ampliación reabre la etapa 5)**
+
+1. `docs/fixes/fix_009-data-search-single-column/README.md` (nuevo)
+2. `docs/fixes/fix_010-export-cancel-crash/README.md` (nuevo)
+3. `docs/fixes/README.md` (dos filas en el índice y próximo libre)
+4. `src/features/data/service.ts`
+5. `src/features/export/service.ts`
+6. `src/features/export/jobs.ts`
+7. `test/export.test.ts` (nuevo — cancelación, error de stream, job terminal)
+8. `test/services.test.ts` (prueba de `data_search` con una sola columna)
+9. `CHANGELOG.md` (entradas bajo `[Unreleased]`, `### Fixed`)
+
+### 15.5 Acceptance criteria
+
+- AC-1: `data_search` con una única columna en `columns` genera SQL válido (sin `CONCAT` de un solo argumento) y un test unitario falla con el código anterior y pasa con el nuevo. — covers: step 5
+- AC-2: `export_cancel` sobre un job en curso no produces `uncaughtException` ni `unhandledRejection`, el job termina en estado terminal `cancelled` y `export_status` responde. — covers: step 6
+- AC-3: el backport no introduce módulos ni comportamiento ajenos de 0.2.0; los archivos tocados son exactamente los de §15.4.1 (más artefactos de coordinación si el flujo lo exige). — covers: steps 5, 6
+- AC-4: los reportes `fix_009` y `fix_010` existen con cabecera `**Estado:**`, fila en el índice y evidencia del test que falla antes y pasa después; `test/fix-reports.test.ts` pasa. — covers: steps 4, 10
+- AC-5: `npm run typecheck`, `npm run format:check`, `npm test` y `npm run build` terminan en 0. — covers: step 7
+- AC-6: `main` sin tocar; sin bump de versión, tag ni publicación. — covers: steps 1–11
+
+### 15.6 Verification commands
+
+`npm run typecheck`, `npm run format:check`, `npm test`, `npm run build` — los mismos comandos de verificación registrados en §6 y `AGENTS.md` §3.
+
+### 15.7 Risks
+
+- El repo padre es 0.2.0 con módulos ausentes aquí; una copia literal no compila. Mitigación: backport acotado con instrucciones explícitas.
+- El código nuevo debe nacer con el formato de Prettier (4 espacios); `format:check` es parte de la verificación.
+- No existía suite de export en este repo; los tests nuevos usan fakes del driver y deben diseñarse para no ser frágiles.
+- La ruta de cancelación de export es crítica; un error puede colgar exports. Mitigación: tests unitarios y revisión.
+- El informe no puede reverificarse en vivo aquí: los fixes quedan `resuelto`, no `verificado`.
+
+### 15.8 Rollback
+
+- Todo vive en `develop`/árbol de trabajo bajo control de versiones con punto de partida `f5abe46`: `git checkout -- <archivo>` restaura lo editado y los archivos nuevos se borran. Sin cambios en `main` ni en el repo padre.
+
+### 15.9 Aprobación del usuario — etapa 4, 2026-12-17
+
+- **El usuario aprobó §15 tal cual** (opción «Aprobar §15 tal cual»): los dos fixes (`fix_009` data_search, `fix_010` export_cancel), alcance de §15.4.1, sin tocar `main` ni el repo padre.
+- Siguiente: etapa 5 (panorama y visto bueno de arquitectura), etapa 6 (liderazgo técnico) y etapa 7 (coder).
+
+### 15.10 Ampliación autorizada por el usuario — verificación en vivo con el servidor de pruebas, 2026-12-17
+
+- **El usuario autorizó configurar el servidor SQL Server de pruebas disponible desde esta máquina para ejecutar las pruebas de los fixes.** Esta ampliación sustituye el non-goal de §15.2 «No hay verificación en vivo contra SQL Server en esta tarea» y el riesgo correspondiente de §15.7: la verificación en vivo pasa a formar parte del alcance.
+- Mecanismo previsto (el arquitecto lo valida): la suite de integración opt-in de este repo (`vitest.integration.config.ts:1-11`; `test/integration/localdb.ts:9-14`) usa una instancia LocalDB desechable `(localdb)\MSSQLLocalDB` con `MSSQL_TEST_SERVER=(localdb)\MSSQLLocalDB`, `MSSQL_TEST_ALLOW_WRITES=1`, `sqlcmd` y Windows auth. El tester la ejecuta con esas variables; si LocalDB no está disponible, se detiene y se piden al usuario los datos del servidor de pruebas.
+- Cobertura en vivo añadida: un archivo de integración nuevo, `test/integration/fixes-live.test.ts`, que reproduzca en vivo los dos defectos contra una base desechable: `data_search` con una sola columna y `export_cancel` hasta estado terminal sin caída del proceso.
+- **Alcance de modificación actualizado:** los 9 archivos de §15.4.1 más `test/integration/fixes-live.test.ts` (nuevo) = **10 archivos**.
+- Criterios añadidos:
+  - AC-7: `npm run test:integration` con las variables de LocalDB pasa incluyendo los casos nuevos; salida literal del tester. — covers: step 12
+  - AC-8: si la verificación en vivo pasa, los reportes `fix_009` y `fix_010` pasan a `Estado: verificado` con la evidencia y el `CHANGELOG.md` lo refleja; si el servidor no está disponible, quedan `resuelto` con el motivo escrito. — covers: steps 7, 10, 12
+- Pasos añadidos a §15.4:
+  - 12 | 8 | Tester | Configurar las variables de LocalDB y ejecutar `npm run test:integration` (suite existente + casos nuevos); salida literal
+  - 13 | 11 | Orchestrator | Cierre con estado final según AC-8
+- Riesgo añadido a §15.7: la suite de integración depende de LocalDB, `sqlcmd` y `ODBC Driver 17 for SQL Server` en esta máquina; si faltan, se reporta y no se sustituye por una inferencia.
+
+### 15.11 Etapa 6 — propuesta del liderazgo técnico y asignación decidida, 2026-12-17
+
+- **Propuesta del liderazgo técnico (`ses_d7af0d948ffeHEtIioFD6oJMW3`):** un solo coder en fases secuenciales para los 10 archivos (dividir en dos coders cruzaría `docs/fixes/README.md` y `CHANGELOG.md`); tester para verificación unitaria y en vivo; reviewer para el diff; architect para conformidad; maintainer solo si `format:check` falla (`npm run format`); el visto bueno ya existe. Ningún especialista nuevo.
+- **Carencias señaladas:** `git-ops` no puede crear la rama de fix ni su push y su commit está limitado a `develop`; el tester necesita la sintaxis Windows de las variables LocalDB (`$env:MSSQL_TEST_SERVER='(localdb)\MSSQLLocalDB'; $env:MSSQL_TEST_ALLOW_WRITES='1'; npm run test:integration`) y requiere `sqlcmd` y ODBC Driver 17; `python3` 9009 → validadores por fallback manual. Frontera: si LocalDB falla y se aporta otro servidor, `test/integration/localdb.ts:11` (fuera de los 10 archivos) obliga a reabrir la etapa 5.
+- **Decisión del orquestador:** se acepta un solo coder en fases secuenciales; no hay cambio de roster ni consulta al usuario por la asignación de roles existentes; el commit y la rama se deciden al cierre (el gap de `git-ops` no bloquea la implementación en el árbol de trabajo).
+
+### 15.12 Cierre — 2026-12-17
+
+- **Resultado:** fix_009 y fix_010 implementados, verificados en unidad y en vivo, revisados y conformes según la etapa 10. `main` sin tocar (`732dbc7`), versión 0.1.5 sin bump, sin tag ni publicación.
+- **ACs:** AC-1 ✓; AC-2 ✓; AC-3 ✓; AC-4 ✓; AC-5 ✓; AC-6 ✓; **AC-7 parcial por condición del arquitecto** — `npm run test:integration` completo termina en 1 por el crash preexistente e intermitente del driver nativo en `feature-queries.test.ts` (pasa aislado 3/3; coincide con el conocido del repo padre); no se declara verde la suite completa; los casos nuevos pasan en vivo (`fixes-live.test.ts` 1 archivo, 2 pruebas); AC-8 ✓ (reportes en `verificado`).
+- **Archivos con cambio de contenido (10):** `docs/fixes/fix_009-data-search-single-column/README.md`, `docs/fixes/fix_010-export-cancel-crash/README.md`, `docs/fixes/README.md`, `src/features/data/service.ts`, `src/features/export/service.ts`, `src/features/export/jobs.ts`, `test/export.test.ts`, `test/services.test.ts`, `CHANGELOG.md`, `test/integration/fixes-live.test.ts`. Además `PLAN.md` (coordinación). El resto de `git status` (70 archivos) son solo EOL (LF tras `npm run format`), sin diff de contenido (`git diff --stat`).
+- **Verificación final:** typecheck 0; format:check 0; `npm test` 0 (19/19 archivos, 161/161 pruebas) tras la fase 6; build 0; integración dirigida `fixes-live` 0 (1 archivo, 2 pruebas); `feature-queries` aislado 0 (1 archivo, 3 pruebas); suite de integración completa exit 1 (3/4 archivos, 11/13 pruebas) por el crash preexistente.
+- **Revisión:** 0 Critical, 0 High, 1 Medium (AC-7, resuelto por condición del arquitecto), 3 Low (2 documentales corregidos en fase 6; 1 opcional sobre `export_status` vía `JobManager.get`, no bloqueante), 1 Nit (espera de 3 s en un test, cosmético).
+- **Conformidad:** CONFORME CON CONDICIONES; condición cumplida en este cierre (AC-7 parcial, no se declara verde la suite completa).
+- **Qué se delegó y qué hizo el orquestador:** todos los comandos, ediciones y revisiones corrieron en subagentes (tester, architect, technical-lead, coder, reviewer, maintainer, git-ops); el orquestador leyó evidencias, verificó por lectura y editó solo `PLAN.md`.
+- **Abierto, no bloqueante:** commit pendiente de decisión del usuario; `docs/architecture/README.md:256-259` no menciona `cancelling` (preexistente, fuera de alcance); fallo intermitente del driver nativo en la suite de integración completa (preexistente, coincide con el fix_009 del repo padre); `export_status` vivo evidenciado vía `JobManager.get`; el test de abort espera 3 s.
+
