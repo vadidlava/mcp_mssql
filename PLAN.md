@@ -1835,3 +1835,10 @@ Subir `develop` (`e1f29d9` + registro) a `origin/develop` y publicar `@vadidlava
 - Se mantiene toda denegación sobre `main` por push directo; el único cambio de `main` es el merge del PR hecho por el usuario.
 - **Decisión del usuario, 2026-12-17 — alcance reducido:** «solo haz commit y push y en otro momento haremos la publicación a npm». No se ejecuta el release 0.1.6: sin bump de versión, sin cierre de fixes, sin rama candidata, sin PR, sin tag y sin publicación; §16 queda como plan futuro y la ampliación de permisos de `git-ops` (§16.8) no se aplica. Alcance de ahora: commit de `PLAN.md` en `develop` y `git push origin develop`.
 
+### 16.9 Ejecución del release — 2026-12-17
+
+- El usuario autorizó abrir el PR y publicar. El commit `5fdc8f3` preparó `develop` y el candidato `b6f7021` conservó las correcciones y excluyó `.agents/` y `.opencode/` del árbol de `main`.
+- En el candidato pasaron la instalación desde el lockfile, la verificación de tipos, el formato, 161 pruebas unitarias, la compilación y `npm pack --dry-run`. El paquete contiene 106 archivos e incluye `dist/index.js`. Las dos pruebas dirigidas en LocalDB constan en los reportes de los fixes.
+- CI y CodeQL pasaron en el [PR #6](https://github.com/vadidlava/mcp_mssql/pull/6). El PR se integró mediante el commit `b06eb1d`, destino de la etiqueta anotada `v0.1.6`.
+- GitHub Actions publicó `@vadidlava/mssql-mcp@0.1.6` el 2026-12-17 a las 23:40 UTC. El registro npm muestra `0.1.6` como `latest` y la procedencia SLSA identifica el mismo commit. [Ejecución de publicación](https://github.com/vadidlava/mcp_mssql/actions/runs/50185254448)
+- La prueba de instalación queda pendiente mientras la URL del tarball responda HTTP 404.
