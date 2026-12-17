@@ -254,7 +254,7 @@ Per-connection overrides use the same suffix, for example `MSSQL_CONN_ERP_MAX_RO
 
 `object_diff` compares object existence, object type and a SHA-256 hash of the module definition on both sides. `definitions:true` also returns both bodies for the first 20 differing objects. Modules whose definition cannot be read (for example `WITH ENCRYPTION`) are reported under `unverifiable`, never as equal. It needs SQL Server 2016 or later for `HASHBYTES` over `nvarchar(max)`.
 
-Both sides of `object_diff` must be connections of the **same MCP server**. The sample `opencode.json` starts one process per server (`mssql`, `mssql-certi`), so from it you can compare two databases on the same instance. To compare development against certification in one call, add both connections to a single server with `MSSQL_CONN_<ALIAS>_*` variables.
+Both sides of `object_diff` must be connections of the **same MCP server**. Each MCP process has its own set of connections. To compare development against certification in one call, add both connections to a single server with `MSSQL_CONN_<ALIAS>_*` variables.
 
 `object_describe` lists procedure and function parameters (`name`, `data_type`, `is_output`, `is_readonly`, `is_cursor_ref`, `has_default_value`). SQL Server only maintains `has_default_value`/`default_value` in `sys.parameters` for CLR objects, so T-SQL defaults are not reported; read them from `object_definition` when needed ([sys.parameters](https://learn.microsoft.com/sql/relational-databases/system-catalog-views/sys-parameters-transact-sql)).
 
@@ -638,7 +638,7 @@ The live checks are read-only. Each one starts a fresh MCP process from the curr
 
 Where the servers come from:
 
-- `MSSQL_QA_CONFIG=<path>`: any MCP client configuration file (OpenCode `mcp.servers`, flat `mcp`, or `mcpServers`). Every local server in that file is checked; remote servers are skipped. `{env:NAME}` values are expanded from the environment.
+- `MSSQL_QA_CONFIG=<path>`: a client configuration file in strict JSON with OpenCode `mcp.servers`, flat `mcp`, or `mcpServers`. The check runs against enabled local SQL Server entries. `{env:NAME}` values are expanded from the environment.
 - Without `MSSQL_QA_CONFIG`: one server named `default`, built from `MSSQL_SERVER`, `MSSQL_PORT`, `MSSQL_DATABASE`, `MSSQL_USER`, `MSSQL_PASSWORD` and the other `MSSQL_*` variables already in the environment.
 
 Example for a project that keeps its client configuration in `opencode.json`: set `MSSQL_QA_CONFIG` to the file, set `MSSQL_PASSWORD` only if the configuration references `{env:MSSQL_PASSWORD}`, then run:

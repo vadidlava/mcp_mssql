@@ -217,12 +217,12 @@ reload the client after adding or changing the server entry.
 ```shell
 npm run build
 npm pack
-npm install -g ./vadidlava-mssql-mcp-0.1.2.tgz
+npm install -g ./vadidlava-mssql-mcp-0.1.4.tgz
 npm ls -g @vadidlava/mssql-mcp   # confirms the package is installed
 ```
 
 `npm pack` names the tarball `<scope>-<name>-<version>.tgz`, so a scoped package produces
-`vadidlava-mssql-mcp-0.1.2.tgz`. To install from the checkout itself instead, use
+`vadidlava-mssql-mcp-0.1.4.tgz` for version 0.1.4. To install from the checkout itself instead, use
 `npm install -g .`.
 
 Then clients use `"command": ["mssql-mcp"]` (or the client's `command`/`args` split) and need no

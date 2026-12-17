@@ -23,12 +23,31 @@ any other MCP host — starts the server process and talks to it.
 - Only for Windows authentication: the optional `msnodesqlv8` package and an installed ODBC driver.
   SQL authentication needs neither.
 
+## Install from npm
+
+Run the published package with `npx` from a working directory outside this repository.
+
+```shell
+npx -y @vadidlava/mssql-mcp
+```
+
+`npx` downloads the package on first use. The `-y` flag skips the installation prompt so an MCP
+client can start the server automatically.
+
+Use `npm install` for a global installation.
+
+```shell
+npm install -g @vadidlava/mssql-mcp
+```
+
+Then set your MCP client's command to `mssql-mcp` with no arguments. With either method, pass the
+SQL Server connection settings as environment variables using the client examples below. The
+package is available on [npm](https://www.npmjs.com/package/@vadidlava/mssql-mcp).
+
 ## Use it from a client (harness mode)
 
-Your client starts the server as a local process and passes the environment shown below. The
-published form is `npx @vadidlava/mssql-mcp` (the blocks below add `-y` to skip the install
-prompt); `npx` downloads the package from npm on first use. Each block below uses the same six
-variables.
+Your client starts the server as a local process and passes the environment shown below. Each
+example uses `npx` and the same six variables.
 
 ### OpenCode
 

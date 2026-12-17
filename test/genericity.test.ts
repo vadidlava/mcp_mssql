@@ -77,23 +77,16 @@ function namedFiles(): string[] {
 }
 
 /**
- * Files where a machine path is forbidden. Configuration and the historical notes are
- * included on purpose: they are versioned too, so an absolute path leaks a user profile.
+ * Files where a machine path is forbidden, including versioned historical notes.
  */
 function pathFiles(): string[] {
-    return [
-        ...new Set([
-            ...namedFiles(),
-            ...docsNotes(),
-            join(root, "opencode.json"),
-        ]),
-    ];
+    return [...new Set([...namedFiles(), ...docsNotes()])];
 }
 
 describe("general-purpose product", () => {
     it("scans every documented surface", () => {
         // A missing file would make the guards silently narrower.
-        const missing = [...NAMED_SURFACES, "opencode.json"].filter((file) => {
+        const missing = NAMED_SURFACES.filter((file) => {
             try {
                 readFileSync(join(root, file));
                 return false;
@@ -126,14 +119,5 @@ describe("general-purpose product", () => {
             }
         }
         expect(hits).toEqual([]);
-    });
-
-    it("keeps a client procedure convention out of the versioned QA config", () => {
-        // opencode.json holds hosts and database names on purpose, so it cannot be
-        // scanned for client names as a whole. A procedure allowlist tied to one
-        // team's naming convention is different: it belongs to a local variable.
-        const config = readFileSync(join(root, "opencode.json"), "utf8");
-        expect(config).not.toContain("MSSQL_MCP_ALLOWED_PROCEDURES");
-        expect(config).not.toMatch(/\bsp(?:Sel|Ins|Set)_/i);
     });
 });

@@ -93,12 +93,18 @@ permissions:
     effect: deny
   - action: shell
     resource: "git checkout main *"
-    effect: deny
+    effect: allow
+  - action: shell
+    resource: "git pull --ff-only origin main *"
+    effect: allow
   - action: shell
     resource: "git checkout -b main *"
     effect: deny
   - action: shell
     resource: "git fetch origin *"
+    effect: allow
+  - action: shell
+    resource: "git stash push *"
     effect: allow
   - action: shell
     resource: "git tag -a v0.1.2 -m *"
@@ -125,6 +131,10 @@ Alcance:
   Los comandos que la tocan, la fuerzan o la borran están denegados por
   permisos y además por esta instrucción. Si el encargo te pide tocar
   `main`, detente y repórtalo.
+- Una excepción, y sólo ésta: puedes cambiarte a `main` con
+  `git checkout main` y actualizarla con `git pull --ff-only origin main`.
+  Las dos son de lectura y no crean commits; la segunda sólo avanza en
+  línea recta. Escribir en `main` sigue prohibido en todos los casos.
 - Si un comando necesario no está en la lista, no improvises: detente y
   repórtalo como carencia de capacidad, con el comando exacto que haría
   falta.
@@ -162,6 +172,10 @@ Reglas:
 - Puedes mostrar el diff con `git diff` y `git diff --stat`, y solo para
   informar: no lo aplicas, no lo reviertes y no modificas nada con él. Es
   evidencia para el revisor, que no tiene shell.
+- Puedes apartar cambios sin commitear con `git stash push`, y solo cuando
+  el encargo lo pida nombrando las rutas exactas, para poder cambiar de
+  rama sin perderlos. No aplicas el stash ni lo descartas sin un encargo
+  expreso.
 - No interpretes: eres evidencia, no juicio. Reporta el código de salida
   y la salida literal.
 
