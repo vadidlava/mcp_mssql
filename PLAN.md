@@ -988,6 +988,15 @@ Rules of this mapping: each PLAN.md section 4 step names its stage; a silent dev
 - Decisión del usuario, 2026-12-17: «adelante» → commitear en `develop` el delta residual de `PLAN.md` (solo `PLAN.md`; sin push desde subagentes, el usuario empujará después).
 - Task state: in progress — updated: 2026-12-17 — next step: validar el brief de git-ops (preflight 54: commit del delta residual de `PLAN.md`) y despacharlo.
 - Preflight 54 despachado, 2026-12-17: `tester` session `ses_d79f07138ffeMF8BSLZ2rfSpJV`, validación manual del brief de git-ops (commit del delta residual de `PLAN.md` en `develop`, sin push). Delegaciones desde la última evaluación periódica: 3 / trigger 10.
+- Preflight 54 resultado, 2026-12-17 (`ses_d79f07138ffeMF8BSLZ2rfSpJV`): (a)–(d) manual **PASS** (3 items, 2 citas verificadas, 7 encabezados, sin descubrimiento). Brief válido.
+- git-ops despachado, commit del delta residual de `PLAN.md`, 2026-12-17: session `ses_d79efb54affebreR63KV9YUKp9`. Delegaciones desde la última evaluación periódica: 4 / trigger 10.
+- git-ops resultado, 2026-12-17 (`ses_d79efb54affebreR63KV9YUKp9`): `git add -- PLAN.md` (solo `M PLAN.md` preparado), `git diff --cached --stat` → `PLAN.md | 9 +++++++++`; `git commit -m "docs(plan): record verification results and push status"` → `[develop 185e56a]`, 1 file changed, 9 insertions(+); verificado por lectura de `.git/refs/heads/develop` = `185e56acedaa8cf6203813f0c97a9b2e1e45d803`; tras el commit `git status --porcelain -b` sin `PLAN.md`, con 69 ` M` de solo-EOL y `?? opencode.json`; `develop` ahead 1 de `origin/develop` (`e77f18d`). Sin push.
+- Petición del usuario, 2026-12-17: «aun hay archivos en el changes, por que no haces commit?» → commitear los cambios rastreados restantes (69 archivos con cambio solo de fin de línea, LF tras Prettier, sin `.gitattributes`/`core.autocrlf`); `opencode.json` sigue sin trackear.
+- Task state: in progress — updated: 2026-12-17 — next step: validar el brief de git-ops (preflight 55: `git add -u` + commit de normalización de fin de línea) y despacharlo.
+- Preflight 55 despachado, 2026-12-17: `tester` session `ses_d79ed1a20ffegT4NyZnSptsnPB`, validación manual del brief de git-ops (`git add -u` + commit de normalización de fin de línea en `develop`, sin push). Delegaciones desde la última evaluación periódica: 5 / trigger 10.
+- Preflight 55 resultado, 2026-12-17 (`ses_d79ed1a20ffegT4NyZnSptsnPB`): (a)–(d) manual **PASS** (3 items, 2 citas verificadas, 7 encabezados, sin descubrimiento). Brief válido.
+- Task state: in progress — updated: 2026-12-17 — next step: despachar el brief validado a git-ops y leer su salida literal.
+- Ajuste del brief antes de despachar (fix cycle): `git add -u` incluirá también el registro pendiente de `PLAN.md`, así que el mensaje pasa a `chore: normalize tracked file line endings and record plan log`; se revalida en preflight 56, despachado 2026-12-17: `tester` session `ses_d79ec2322ffeF5ggSh7uWxb6jQ`. Delegaciones desde la última evaluación periódica: 6 / trigger 10.
 
 ## 11. Learning from this plan
 
