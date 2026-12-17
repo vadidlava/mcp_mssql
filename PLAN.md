@@ -491,6 +491,13 @@ Rules of this mapping: each PLAN.md section 4 step names its stage; a silent dev
 - **Blind zones and condition per blind zone:** validar la migración global sin abrir conexiones y con el permiso de escritura del sistema. Verificar OIDC y npm al publicar. El runtime de SQL Server exige una nueva revisión si entra al alcance.
 - **Modification scope:** manifiestos, changelog, configuración OpenCode y su documentación directamente afectada, comprobaciones de documentación y genericidad, registro de `fix_008`, `AGENTS.md` y registro de coordinación. El README y el workflow preparados se incluyen en el candidato. La autorización en npm y la etiqueta quedan para el lanzamiento.
 
+### Limpieza de `main` — etapa 5
+
+- **DECLARED-SCOPE GREEN LIGHT**, 2026-12-16. **Reason 100% is not attainable:** el candidato se verifica localmente y las comprobaciones de GitHub y npm se observan en el PR o al publicar.
+- **Coverage:** el hotfix parte de `v0.1.4`, como permite `docs/process/BRANCHING.md:21–25`. La lista de archivos de `package.json:24–29` ya excluye ambas carpetas. Los archivos de producto y la configuración de publicación funcionan con las carpetas ausentes.
+- **Blind zones and condition per blind zone:** revisar las comprobaciones alojadas antes de fusionar y la ejecución de npm tras autorizar el lanzamiento. Durante la reintegración, comparar los identificadores de los árboles de `.agents/` y `.opencode/` con los de `develop` antes de la fusión.
+- **Modification scope:** retirar `.agents/` y `.opencode/` únicamente del candidato de `main`, alinear los manifiestos y el changelog con `0.1.5`, y registrar la decisión por rama. Las carpetas de `develop` se conservan completas.
+
 ## 10. Resumable state
 
 - Task state: blocked — updated: 2026-12-12 19:46 UTC — next step: obtain authorized independent validation for the initial record and unblock validation of the first tester brief.
@@ -603,6 +610,10 @@ Rules of this mapping: each PLAN.md section 4 step names its stage; a silent dev
 - **Etapas 6 y 7:** migración del perfil global de OpenCode antes de retirar la configuración versionada. Se conservaron las otras opciones y las referencias a credenciales, y se fijó el directorio de trabajo del servidor local. La candidata en `feature/release-0.1.3` alinea cinco campos de versión y separa la corrección `fix_008` en su propio commit.
 - **Etapas 8 a 10:** `npm ci` con caché temporal, tipos, formato, 152/152 pruebas y compilación pasaron en una copia con dependencias recién instaladas. El paquete `@vadidlava/mssql-mcp@0.1.3` incluye `dist/index.js`. La revisión señaló dos precisiones documentales, ambas corregidas y comprobadas. Arquitectura conforme. `fix_008` queda verificado, pendiente de publicación. La depuración de permisos del agente `maintainer` requiere la aprobación prevista para cambios de permisos.
 - **Cambio de versión aprobado, 2026-12-16:** antes de fusionar el PR de release, el registro npm confirmó que `0.1.3` se había publicado el 2026-12-13 con `gitHead` `641bcca`. GitHub conserva `v0.1.2` como última etiqueta de `main`. El usuario autorizó publicar el mismo candidato como `0.1.4`, que estaba libre en npm. Se actualizaron los cinco campos de versión y las referencias de ese candidato en el changelog y la guía de instalación.
+
+- **Limpieza de `main`, 2026-12-16 — etapas 1 a 4:** el usuario pidió retirar `.agents/` y `.opencode/` de `main` y conservarlas en `develop`. El candidato `0.1.5` se prepara desde `v0.1.4` en un hotfix para revisión. La fusión, la etiqueta y la publicación quedan pendientes de aprobación de lanzamiento.
+- **Etapas 6 y 7:** el candidato se prepara en el checkout aislado `hotfix/clean-main-tooling`. El árbol de `develop` conserva las dos carpetas. La comparación posterior a una futura reintegración debe comprobar los mismos identificadores de árbol.
+- **Etapas 8 y 9:** pasaron `npm ci`, tipos, formato, 152/152 pruebas, compilación y empaquetado. El tarball conserva `dist/index.js` entre 106 archivos. La revisión confirmó que se retiran 94 archivos exclusivamente del candidato. Un merge directo futuro puede reincorporar las carpetas, por lo que el próximo release ordinario debe preparar un árbol de candidato que las excluya.
 
 ## 11. Learning from this plan
 

@@ -31,7 +31,7 @@ Comprobado contra el registro npm el 2026-12-12:
 
 ## 3. Ámbito del primer commit público
 
-**Decisión vigente (reversión del 2026-12-13 a las 02:22 UTC).** El primer commit lleva el producto
+**Decisión del primer commit (reversión del 2026-12-13 a las 02:22 UTC).** El primer commit lleva el producto
 y además `.agents/`, `.opencode/`, `templates/` y `PLAN.md`. Las cuatro rutas se versionan por
 decisión del usuario en esa fecha, que revirtió la exclusión aprobada a las
 01:29 UTC. La consecuencia se expuso antes de elegir y el usuario la aceptó: un repositorio público
@@ -53,6 +53,12 @@ orquestación se quedaba local y el repositorio público documentaba el producto
 exclusión ya no rige: quedó revertida el 2026-12-13 a las 02:22 UTC, según lo registrado arriba.
 Se conserva porque el coste aceptado en la reversión —la exposición de todas las ramas— solo se
 entiende frente a la alternativa que se descartó, no como un accidente.
+
+### Separación de ramas desde 0.1.5
+
+`.agents/` y `.opencode/` se conservan en `develop` para el trabajo de desarrollo. El árbol de
+cada release en `main` excluye ambas carpetas. El PR de release debe comprobar esa exclusión y la
+reintegración de `main` en `develop` debe conservar las dos carpetas del árbol previo de `develop`.
 
 ## 4. Autenticación
 
