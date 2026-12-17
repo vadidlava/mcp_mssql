@@ -145,7 +145,24 @@ export class ExportJobManager {
         };
 
         this.jobs.set(id, job);
-        void this.run(job);
+        // `run` handles export failures itself; this guard only covers a task
+        // rejected before or outside that handler. An unhandled rejection reaches
+        // `process.on("unhandledRejection")`, which stops the whole server.
+        void this.run(job).catch((error: unknown) => {
+            // Same fields the internal handler sets: a `failed` job with no reason
+            // leaves `export_status` unable to explain what happened.
+            const mapped = ErrorMapper.mapSqlError(error);
+            job.error = mapped.message;
+            job.errorCode = mapped.code;
+            job.errorHint = mapped.hint;
+            this.context.logger.error("Export job task failed", {
+                jobId: job.id,
+                code: mapped.code,
+                message: mapped.message,
+                ...(mapped.hint ? { hint: mapped.hint } : {}),
+            });
+            this.finish(job, "failed");
+        });
 
         if (waitMs > 0) {
             await Promise.race([job.done, delay(Math.min(waitMs, 10000))]);
@@ -267,7 +284,11 @@ export class ExportJobManager {
             }
         } finally {
             this.release();
-            void this.cleanup();
+            void this.cleanup().catch((error: unknown) => {
+                this.context.logger.warn("Export cleanup failed", {
+                    ...ErrorMapper.toPublicError(error),
+                });
+            });
         }
     }
 

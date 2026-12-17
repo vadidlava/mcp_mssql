@@ -2,7 +2,7 @@ import { once } from "node:events";
 import { createWriteStream } from "node:fs";
 import { stat, unlink } from "node:fs/promises";
 import path from "node:path";
-import type { Writable } from "node:stream";
+import type { Readable, Writable } from "node:stream";
 import type { AppContext } from "../../core/context.js";
 import type { ServiceDependencies } from "../../core/dependencies.js";
 import { ErrorMapper, AppError } from "../../core/errors.js";
@@ -113,10 +113,55 @@ export class ExportService {
         let aborted = false;
         let timedOut = false;
         let done = false;
+        let failed = false;
+        let failure: unknown;
         let resolveDone: (() => void) | undefined;
         const donePromise = new Promise<void>((resolve) => {
             resolveDone = resolve;
         });
+
+        const throwIfFailed = () => {
+            if (!failed) return;
+            const suppressed =
+                (truncated || aborted || timedOut) && isCancelError(failure);
+            if (!suppressed) throw failure;
+        };
+
+        let readable: Readable | undefined;
+        const destroyReadable = (error?: unknown) => {
+            const stream = readable;
+            if (!stream) return;
+            // Destroying a stream with an error only emits an 'error' event, and an
+            // 'error' event nobody listens to ends up as an uncaught exception. Two
+            // moments have no consumer yet: a stream that already ended has no one
+            // left to fail, and between `toReadableStream` and the start of the
+            // `for await` the export still opens the file, so the loop has not
+            // attached its own listener. A destroyed stream is not failed again
+            // either. In all three `destroy()` without the error closes the stream
+            // silently; the failure is not lost, it stays in `failed`/`failure` and
+            // surfaces through `throwIfFailed` after the row loop.
+            try {
+                if (
+                    error === undefined ||
+                    stream.readableEnded ||
+                    stream.destroyed ||
+                    stream.listenerCount("error") === 0
+                ) {
+                    stream.destroy();
+                    return;
+                }
+                stream.destroy(
+                    error instanceof Error ? error : new Error(String(error)),
+                );
+            } catch (destroyError) {
+                context.logger.debug("Export stream destroy failed", {
+                    error:
+                        destroyError instanceof Error
+                            ? destroyError.message
+                            : String(destroyError),
+                });
+            }
+        };
 
         request.on("recordset", (metadata: unknown) => {
             resultSetCount++;
@@ -133,11 +178,19 @@ export class ExportService {
                 resolveDone?.();
             }
         });
-        request.on("error", () => {
+        request.on("error", (error: unknown) => {
+            // Recorded, never treated as completion: the failure surfaces through
+            // the row loop or through `throwIfFailed`, and both paths delete the
+            // partial file.
+            if (!failed) {
+                failed = true;
+                failure = error;
+            }
             if (!done) {
                 done = true;
                 resolveDone?.();
             }
+            destroyReadable(error);
         });
 
         const onAbort = () => {
@@ -152,7 +205,7 @@ export class ExportService {
             } catch {
                 // The file may not be open yet.
             }
-            readable.destroy(new Error("Export cancelled."));
+            destroyReadable(new Error("Export cancelled."));
         };
 
         const timer = setTimeout(() => {
@@ -167,10 +220,11 @@ export class ExportService {
             } catch {
                 // The file may not be open yet.
             }
-            readable.destroy(new Error("Export timed out."));
+            destroyReadable(new Error("Export timed out."));
         }, input.timeoutMs);
 
-        const readable = request.toReadableStream({ highWaterMark: 128 });
+        const rowStream = request.toReadableStream({ highWaterMark: 128 });
+        readable = rowStream;
         input.signal.addEventListener("abort", onAbort, { once: true });
         const queryPromise = request.query(input.sql);
         const querySettled = queryPromise.then(
@@ -178,9 +232,15 @@ export class ExportService {
             () => undefined,
         );
         queryPromise.catch((error: unknown) => {
-            readable.destroy(
-                error instanceof Error ? error : new Error(String(error)),
-            );
+            // The rejection can arrive before the row loop attaches its listener,
+            // and `destroyReadable` then closes the stream silently; without
+            // recording it here `throwIfFailed` would not see the failure and the
+            // job would report success with zero rows.
+            if (!failed) {
+                failed = true;
+                failure = error;
+            }
+            destroyReadable(error);
         });
 
         if (input.signal.aborted) {
@@ -190,7 +250,7 @@ export class ExportService {
             } catch {
                 // Ignore cancellation races.
             }
-            readable.destroy(new Error("Export cancelled."));
+            destroyReadable(new Error("Export cancelled."));
         }
 
         let headerWritten = false;
@@ -204,7 +264,7 @@ export class ExportService {
             }
 
             try {
-                for await (const rawRow of readable) {
+                for await (const rawRow of rowStream) {
                     if (aborted || timedOut) break;
                     if (multipleResultSets) {
                         throw new AppError(
@@ -256,13 +316,20 @@ export class ExportService {
                     input.onProgress?.(rowCount, bytes);
                 }
             } catch (error) {
-                if (!(
-                    (truncated || aborted || timedOut) &&
-                    isCancelError(error)
-                )) {
+                const suppressed =
+                    (truncated || aborted || timedOut) && isCancelError(error);
+                if (!suppressed) {
+                    // A destroyed stream makes the iterator reject with its own
+                    // artifact while the driver failure is already recorded: the
+                    // real failure must win.
+                    throwIfFailed();
                     throw error;
                 }
             }
+
+            // A recorded driver failure outranks a stream that ended on its own:
+            // the rows captured so far are not a finished export.
+            throwIfFailed();
 
             if (multipleResultSets) {
                 throw new AppError(
@@ -277,7 +344,7 @@ export class ExportService {
                 } catch {
                     // Ignore cancellation races.
                 }
-                readable.destroy();
+                destroyReadable();
             }
 
             await Promise.race([donePromise, delay(3000)]);
@@ -295,7 +362,7 @@ export class ExportService {
                 } catch {
                     // Ignore cancellation races.
                 }
-                readable.destroy(new Error("Export request did not settle."));
+                destroyReadable(new Error("Export request did not settle."));
                 context.logger.warn(
                     "Export request did not settle after cancellation",
                     {
@@ -304,6 +371,10 @@ export class ExportService {
                     },
                 );
             }
+
+            // A failure can also arrive after the stream ended, while waiting for
+            // the request to settle: it must not be reported as a finished file.
+            throwIfFailed();
 
             if (
                 input.format === "csv" &&
@@ -315,6 +386,10 @@ export class ExportService {
 
             file.end();
             await once(file, "finish");
+
+            // A failure can still arrive while the file is being flushed, after the
+            // last check: it must not be reported as a finished export either.
+            throwIfFailed();
 
             if (aborted) {
                 throw new AppError("CANCELLED", "Export was cancelled.");
@@ -340,11 +415,7 @@ export class ExportService {
             } catch {
                 // Ignore cancellation races.
             }
-            try {
-                readable.destroy();
-            } catch {
-                // Ignore stream close errors.
-            }
+            destroyReadable();
             try {
                 file.destroy();
                 if (!file.closed) {

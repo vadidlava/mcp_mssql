@@ -14,9 +14,11 @@ fix, para conservar el orden y el histórico aunque el repo cambie de forma.
 | [fix_005](fix_005-i13-timeout-classification/)     | I-13  | `timeoutMs` mínimo devuelve `QUERY_ERROR` en vez de `TIMEOUT`        | P3   | CERRADO    | 2026-10-29 | 2026-11-10 | v0.1.0  |
 | [fix_006](fix_006-procedure-exec-multiple-params/) | —     | `procedure_exec` falla con dos o más parámetros                      | P1   | CERRADO    | 2026-11-10 | 2026-11-10 | v0.1.2  |
 | [fix_007](fix_007-catalog-input-usability/)        | —     | Entradas de catálogo poco tolerantes (`pattern`, `@`, `schema.name`) | P3   | CERRADO    | 2026-11-10 | 2026-11-10 | v0.1.2  |
-| [fix_008](fix_008-docs-hidden-files/)             | —     | Los archivos ocultos en `docs/` hacen fallar la suite                | P3   | VERIFICADO | 2026-12-16 | 2026-12-16 | —       |
+| [fix_008](fix_008-docs-hidden-files/)             | —     | Los archivos ocultos en `docs/` hacen fallar la suite                | P3   | CERRADO    | 2026-12-16 | 2026-12-16 | v0.1.4  |
+| [fix_009](fix_009-data-search-single-column/)      | —     | `data_search` falla con una sola columna en `columns`                | P2   | CERRADO    | 2026-12-17 | 2026-12-17 | v0.1.6  |
+| [fix_010](fix_010-export-cancel-crash/)            | —     | `export_cancel` de un job en curso tumba el servidor                 | P1   | CERRADO    | 2026-12-17 | 2026-12-17 | v0.1.6  |
 
-Próximo número libre: **`fix_009`**.
+Próximo número libre: **`fix_011`**.
 
 ## Convención
 

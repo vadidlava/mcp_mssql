@@ -203,6 +203,110 @@ describe("feature services own their logic", () => {
         expect(result.multipleResultSets).toBeUndefined();
     });
 
+    it("DataService.dataSearch searches one column without a one-argument CONCAT", async () => {
+        readRows
+            .mockResolvedValueOnce(
+                rowsResult([
+                    {
+                        object_id: 42,
+                        schema_name: "dbo",
+                        name: "example",
+                        type: "U",
+                        type_desc: "USER_TABLE",
+                    },
+                ]),
+            )
+            .mockResolvedValueOnce(
+                rowsResult([
+                    {
+                        column_id: 1,
+                        name: "name",
+                        data_type: "nvarchar",
+                        base_data_type: "nvarchar",
+                    },
+                ]),
+            )
+            .mockResolvedValueOnce(
+                rowsResult([{ name: "alpha", __matched_columns: "name;" }]),
+            );
+        const context = makeContext();
+        const serviceDeps = deps();
+        const catalog = new CatalogService(context, serviceDeps);
+        const result = await new DataService(
+            context,
+            serviceDeps,
+            catalog,
+        ).dataSearch({
+            tables: [{ schema: "dbo", name: "example" }],
+            value: "alpha",
+            columns: ["name"],
+        });
+        expect(result.totalRows).toBe(1);
+        expect(result.matches[0]?.rows).toEqual([
+            { name: "alpha", __matched_columns: "name;" },
+        ]);
+        expect(readRows).toHaveBeenCalledTimes(3);
+        const searchSql = readRows.mock.calls[2]?.[2] as string;
+        expect(searchSql).not.toContain("CONCAT(");
+        expect(searchSql).toContain("CASE WHEN [name] = @value");
+    });
+
+    it("DataService.dataSearch keeps CONCAT for two or more searched columns", async () => {
+        readRows
+            .mockResolvedValueOnce(
+                rowsResult([
+                    {
+                        object_id: 42,
+                        schema_name: "dbo",
+                        name: "example",
+                        type: "U",
+                        type_desc: "USER_TABLE",
+                    },
+                ]),
+            )
+            .mockResolvedValueOnce(
+                rowsResult([
+                    {
+                        column_id: 1,
+                        name: "name",
+                        data_type: "nvarchar",
+                        base_data_type: "nvarchar",
+                    },
+                    {
+                        column_id: 2,
+                        name: "code",
+                        data_type: "nvarchar",
+                        base_data_type: "nvarchar",
+                    },
+                ]),
+            )
+            .mockResolvedValueOnce(
+                rowsResult([
+                    { name: "alpha", __matched_columns: "name;code;" },
+                ]),
+            );
+        const context = makeContext();
+        const serviceDeps = deps();
+        const catalog = new CatalogService(context, serviceDeps);
+        const result = await new DataService(
+            context,
+            serviceDeps,
+            catalog,
+        ).dataSearch({
+            tables: [{ schema: "dbo", name: "example" }],
+            value: "alpha",
+            columns: ["name", "code"],
+        });
+        expect(result.totalRows).toBe(1);
+        expect(result.matches[0]?.rows).toEqual([
+            { name: "alpha", __matched_columns: "name;code;" },
+        ]);
+        const searchSql = readRows.mock.calls[2]?.[2] as string;
+        expect(searchSql).toContain("CONCAT(");
+        expect(searchSql).toContain("CASE WHEN [name] = @value");
+        expect(searchSql).toContain("CASE WHEN [code] = @value");
+    });
+
     it("DiagnosticsService.serverInfo reads server properties", async () => {
         readRows.mockResolvedValue(rowsResult([{ edition: "Developer" }]));
         const result = await new DiagnosticsService(
