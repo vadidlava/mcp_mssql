@@ -614,6 +614,7 @@ Rules of this mapping: each PLAN.md section 4 step names its stage; a silent dev
 - **Limpieza de `main`, 2026-12-16 — etapas 1 a 4:** el usuario pidió retirar `.agents/` y `.opencode/` de `main` y conservarlas en `develop`. El candidato `0.1.5` se prepara desde `v0.1.4` en un hotfix para revisión. La fusión, la etiqueta y la publicación quedan pendientes de aprobación de lanzamiento.
 - **Etapas 6 y 7:** el candidato se prepara en el checkout aislado `hotfix/clean-main-tooling`. El árbol de `develop` conserva las dos carpetas. La comparación posterior a una futura reintegración debe comprobar los mismos identificadores de árbol.
 - **Etapas 8 y 9:** pasaron `npm ci`, tipos, formato, 152/152 pruebas, compilación y empaquetado. El tarball conserva `dist/index.js` entre 106 archivos. La revisión confirmó que se retiran 94 archivos exclusivamente del candidato. Un merge directo futuro puede reincorporar las carpetas, por lo que el próximo release ordinario debe preparar un árbol de candidato que las excluya.
+- **Lanzamiento 0.1.5:** después de revisar el borrador, el usuario autorizó continuar. La reintegración parte del `develop` remoto y conserva los identificadores de árbol de `.agents/` y `.opencode/`.
 
 ## 11. Learning from this plan
 
