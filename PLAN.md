@@ -616,6 +616,7 @@ Rules of this mapping: each PLAN.md section 4 step names its stage; a silent dev
 - **Etapas 6 y 7:** el candidato se prepara en el checkout aislado `hotfix/clean-main-tooling`. El árbol de `develop` conserva las dos carpetas. La comparación posterior a una futura reintegración debe comprobar los mismos identificadores de árbol.
 - **Etapas 8 y 9:** pasaron `npm ci`, tipos, formato, 152/152 pruebas, compilación y empaquetado. El tarball conserva `dist/index.js` entre 106 archivos. La revisión confirmó que se retiran 94 archivos exclusivamente del candidato. Un merge directo futuro puede reincorporar las carpetas, por lo que el próximo release ordinario debe preparar un árbol de candidato que las excluya.
 - **Lanzamiento 0.1.5:** después de revisar el borrador, el usuario autorizó continuar. La reintegración parte del `develop` remoto y conserva los identificadores de árbol de `.agents/` y `.opencode/`.
+- **Cierre de 0.1.5 — etapa 11:** se fusionó el [PR #5](https://github.com/vadidlava/mcp_mssql/pull/5) y se etiquetó `732dbc7` como `v0.1.5`. El [workflow de publicación](https://github.com/vadidlava/mcp_mssql/actions/runs/49943553721) terminó en éxito y npm confirmó `0.1.5` como `latest` con procedencia firmada. El árbol de la etiqueta carece de `.agents/` y `.opencode/`. En la reintegración se verificó que los identificadores de ambos árboles de `develop` coinciden con los anteriores a la fusión. Pasaron sus 152 pruebas.
 
 ## 11. Learning from this plan
 

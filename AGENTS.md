@@ -86,8 +86,8 @@ y cierre.
   152/152 pruebas.
 - `npm run format:check` termina en 0; la indentación es de 4 espacios, fijada por la
   clave `prettier` del manifiesto.
-- `@vadidlava/mssql-mcp@0.1.4` se publicó en npm mediante GitHub Actions con OIDC el 2026-12-17
-  a las 00:13 UTC. La etiqueta `v0.1.4` y la procedencia de npm apuntan al commit `8c5d9fe` de
-  `main`. Se instala con
+- `@vadidlava/mssql-mcp@0.1.5` se publicó en npm mediante GitHub Actions con OIDC el 2026-12-17
+  (UTC). La etiqueta `v0.1.5` y la procedencia de npm apuntan al commit `732dbc7` de `main`.
+  Se instala con
   `npx -y @vadidlava/mssql-mcp` **desde fuera del repositorio**: dentro de la raíz, `npx` resuelve
   el paquete local y falla.
