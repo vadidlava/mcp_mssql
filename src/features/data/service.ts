@@ -473,12 +473,16 @@ export class DataService {
                     continue;
                 }
 
-                const matchedExpression = `CONCAT(${searchColumns
-                    .map(
-                        (column, index) =>
-                            `CASE WHEN ${patterns[index]} THEN ${SqlText.quoteLiteral(column.name + ";")} ELSE N'' END`,
-                    )
-                    .join(", ")})`;
+                const matchedClauses = searchColumns.map(
+                    (column, index) =>
+                        `CASE WHEN ${patterns[index]} THEN ${SqlText.quoteLiteral(column.name + ";")} ELSE N'' END`,
+                );
+                // CONCAT requires at least two arguments in T-SQL; one searched
+                // column is already a complete expression on its own.
+                const matchedExpression =
+                    matchedClauses.length === 1
+                        ? matchedClauses[0]!
+                        : `CONCAT(${matchedClauses.join(", ")})`;
                 const query = `
         SELECT TOP (@limitPlusOne) *, ${matchedExpression} AS __matched_columns
         FROM ${metadata.fullName}

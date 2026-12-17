@@ -1,7 +1,7 @@
 # fix_008 · Los archivos ocultos en `docs/` hacen fallar la suite
 
 > **fix_008** · Issue original: — · **Prioridad:** P3 (verificación local) · **Proyecto:** `<repo>`
-> **Estado:** verificado · Reportado 2026-12-13 · Corregido 2026-12-16 · Verificado 2026-12-16 · Release —
+> **Estado:** cerrado · Reportado 2026-12-13 · Corregido 2026-12-16 · Verificado 2026-12-16 · Release v0.1.4
 > **Verificación:** suite unitaria y control de archivos en macOS el 2026-12-16.
 > **Reportado por:** revisión del release 0.1.2.
 
