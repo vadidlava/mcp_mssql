@@ -1,57 +1,53 @@
 # mssql-mcp
 
-`mssql-mcp` is a Model Context Protocol (MCP) server for Microsoft SQL Server. It has no interface of
-its own: it does not open a window, a web page or an HTTP port. A client — an AI coding assistant or
-any other MCP host — starts the server process and talks to it.
+**A Model Context Protocol (MCP) server for Microsoft SQL Server.** Browse schemas, run
+parameterized queries, inspect performance and export results to CSV or JSONL.
 
-## What it lets you do
+[Package on npm](https://www.npmjs.com/package/@vadidlava/mssql-mcp) ·
+[Build status](https://github.com/vadidlava/mcp_mssql/actions/workflows/ci.yml) ·
+[Apache 2.0](https://github.com/vadidlava/mcp_mssql/blob/main/LICENSE)
 
-- Explore a database without guessing names: schemas, tables, views, procedures, functions,
-  definitions, dependencies, parameters and columns.
-- Run parameterized read-only queries with bounded rows, cells and response size.
-- Inspect server health and security: editions and versions, database files and backups, activity,
-  waits, top queries, missing indexes, logins, users, roles and permissions.
-- Export large results asynchronously to CSV or JSONL, then poll or cancel the job.
-- Write only when you allow it: DML and DDL need a read-write connection, the full profile and
-  `confirm:true`, and destructive statements ask for explicit human approval.
-- Run allow-listed procedures on an isolated connection inside a transaction the server rolls back; if the procedure commits or ends the transaction itself, the call fails and says so.
+[Quick start](#quick-start) · [Client setup](#client-setup) · [Tools](#tools) ·
+[Security](#security-defaults) · [Documentation](#documentation)
 
-## Requirements
+## Quick start
 
-- Node.js **22 or newer**.
-- Network access to SQL Server and either a SQL login or Windows authentication.
-- Only for Windows authentication: the optional `msnodesqlv8` package and an installed ODBC driver.
-  SQL authentication needs neither.
+You need **Node.js 22+**, network access to SQL Server and a SQL login or Windows authentication.
+Windows authentication also requires `msnodesqlv8` and an ODBC driver.
 
-## Install from npm
-
-Run the published package with `npx` from a working directory outside this repository.
+### 1. Set the launch command
 
 ```shell
 npx -y @vadidlava/mssql-mcp
 ```
 
-`npx` downloads the package on first use. The `-y` flag skips the installation prompt so an MCP
-client can start the server automatically.
+Use this command in your MCP client, with a working directory outside this repository. On first
+launch, `npx` downloads the package and `-y` skips the install prompt. The client starts the server
+as a local process and communicates over standard input and output (`stdio`).
 
-Use `npm install` for a global installation.
+### 2. Add your SQL Server connection
 
-```shell
-npm install -g @vadidlava/mssql-mcp
-```
+Open the [example for your client](#client-setup). Replace the server, database and login values,
+and supply the password locally. The examples start with read-only access and TLS encryption.
 
-Then set your MCP client's command to `mssql-mcp` with no arguments. With either method, pass the
-SQL Server connection settings as environment variables using the client examples below. The
-package is available on [npm](https://www.npmjs.com/package/@vadidlava/mssql-mcp).
+### 3. Verify the connection
 
-## Use it from a client (harness mode)
+Restart the client and open its MCP tools view. The server exposes **26 tools** with the default
+`readonly` profile and **27** with the `full` profile.
 
-Your client starts the server as a local process and passes the environment shown below. Each
-example uses `npx` and the same six variables.
+- Run `connections_list` to check the configured aliases without opening a SQL connection.
+- Run `connections_test` to connect and see the SQL Server version, database, login and configured
+  TLS settings.
 
-### OpenCode
+## Client setup
 
-Add the server under `mcp.servers` in your OpenCode configuration:
+Expand your client to copy its configuration. Each example launches the published package with
+`npx` and supplies the same [connection variables](#configuration).
+
+<details>
+<summary>OpenCode</summary>
+
+Add the server under `mcp.servers` in `opencode.json` (OpenCode V2).
 
 ```json
 {
@@ -75,10 +71,13 @@ Add the server under `mcp.servers` in your OpenCode configuration:
 }
 ```
 
-### Claude Desktop
+</details>
+
+<details>
+<summary>Claude Desktop</summary>
 
 Claude Desktop reads `mcpServers` from `claude_desktop_config.json` under
-`~/Library/Application Support/Claude/` on macOS or `%APPDATA%\Claude\` on Windows:
+`~/Library/Application Support/Claude/` on macOS or `%APPDATA%\Claude\` on Windows.
 
 ```json
 {
@@ -99,10 +98,13 @@ Claude Desktop reads `mcpServers` from `claude_desktop_config.json` under
 }
 ```
 
-### Claude Code
+</details>
+
+<details>
+<summary>Claude Code</summary>
 
 Add the server with `claude mcp add` and pass the variables with `--env`, or declare it under
-`mcpServers` in the project's `.mcp.json` file:
+`mcpServers` in the project's `.mcp.json` file.
 
 ```json
 {
@@ -123,36 +125,14 @@ Add the server with `claude mcp add` and pass the variables with `--env`, or dec
 }
 ```
 
-### VS Code (GitHub Copilot)
+</details>
 
-Copilot reads a top-level `mcpServers` object from `mcp-config.json`, for example
-`$COPILOT_HOME/mcp-config.json` or `~/.copilot/mcp-config.json` when `COPILOT_HOME` is unset:
+<details>
+<summary>VS Code (GitHub Copilot)</summary>
 
-```json
-{
-  "mcpServers": {
-    "mssql": {
-      "command": "npx",
-      "args": ["-y", "@vadidlava/mssql-mcp"],
-      "env": {
-        "MSSQL_SERVER": "sql.example.local",
-        "MSSQL_DATABASE": "YourDatabase",
-        "MSSQL_USER": "your_login",
-        "MSSQL_PASSWORD": "REPLACE_ME",
-        "MSSQL_ACCESS": "readonly",
-        "MSSQL_ENCRYPT": "true"
-      }
-    }
-  }
-}
-```
-
-> The older `.vscode/mcp.json` file with a top-level `servers` object is **deprecated** and is retired
-> in February 2027. Use a `mcpServers` file as shown above for new setups.
-
-### Cursor
-
-Cursor reads `mcpServers` from `.cursor/mcp.json`; every entry needs `type`:
+Copilot reads `mcpServers` from `$COPILOT_HOME/mcp-config.json` or
+`~/.copilot/mcp-config.json` when `COPILOT_HOME` is unset.
+See the [VS Code MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
 
 ```json
 {
@@ -174,10 +154,43 @@ Cursor reads `mcpServers` from `.cursor/mcp.json`; every entry needs `type`:
 }
 ```
 
-### Codex
+The Local harness that uses `.vscode/mcp.json` and a top-level `servers` object is scheduled
+for removal in February 2027. Use the Copilot configuration above for new setups.
+
+</details>
+
+<details>
+<summary>Cursor</summary>
+
+Add a server with `"type": "stdio"` under `mcpServers` in `.cursor/mcp.json`.
+
+```json
+{
+  "mcpServers": {
+    "mssql": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@vadidlava/mssql-mcp"],
+      "env": {
+        "MSSQL_SERVER": "sql.example.local",
+        "MSSQL_DATABASE": "YourDatabase",
+        "MSSQL_USER": "your_login",
+        "MSSQL_PASSWORD": "REPLACE_ME",
+        "MSSQL_ACCESS": "readonly",
+        "MSSQL_ENCRYPT": "true"
+      }
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary>Codex</summary>
 
 Codex uses TOML. Declare the server under `[mcp_servers.<name>]` and its variables under the
-matching `env` table:
+matching `env` table.
 
 ```toml
 [mcp_servers.mssql]
@@ -193,9 +206,12 @@ MSSQL_ACCESS = "readonly"
 MSSQL_ENCRYPT = "true"
 ```
 
-### Gemini CLI
+</details>
 
-Gemini CLI reads a top-level `mcpServers` object:
+<details>
+<summary>Gemini CLI</summary>
+
+Gemini CLI reads `mcpServers` from its `settings.json` file.
 
 ```json
 {
@@ -216,35 +232,23 @@ Gemini CLI reads a top-level `mcpServers` object:
 }
 ```
 
-## Run it locally
+</details>
 
-From a checkout of the repository:
+## Capabilities
 
-```shell
-npm ci
-npm run build
-node dist/index.js
-```
-
-The process speaks MCP over `stdin`/`stdout` and writes its logs to `stderr`; it is not an HTTP
-server. Starting it by hand does not give you a prompt: it waits for a client to send MCP messages,
-and it exits when the input stream closes.
-
-This local build is the alternative when you are working on the package itself, or when `npx` is
-not available. Keep the same six variables and change the launch command:
-
-```json
-"command": "node",
-"args": ["<path-to-checkout>/dist/index.js"]
-```
-
-In OpenCode the command is an array: `"command": ["node", "<path-to-checkout>/dist/index.js"]`. In
-Codex, use `command = "node"` and put the same path in `args`.
+| What you can do | Start with |
+| --- | --- |
+| Browse schemas, tables, views, procedures, definitions and dependencies | `schemas_list`, `objects_list`, `object_dependencies` |
+| Run parameterized reads with row, cell and response limits | `query_run`, `table_sample` |
+| Inspect database health, waits, expensive queries, logins and permissions | `database_health`, `performance_report`, `security_audit` |
+| Start, poll or cancel asynchronous CSV or JSONL exports | `export_start`, `export_status`, `export_cancel` |
+| Run allow-listed procedures or enable controlled writes | `procedure_exec`, `execute_sql` |
 
 ## Configuration
 
-Configuration is environment-only; there is no `connections.json` and no Docker. The minimum for one
-connection is:
+The server reads connection settings from the client environment and from an optional `.env` file
+in its working directory. Values set by the client take precedence. A single SQL login uses the
+following settings.
 
 ```ini
 MSSQL_SERVER=sql.example.local
@@ -260,14 +264,12 @@ MSSQL_ENCRYPT=true
 | `MSSQL_SERVER` | — | Server host for the default connection. |
 | `MSSQL_DATABASE` | — | Default database. |
 | `MSSQL_USER` / `MSSQL_PASSWORD` | — | SQL authentication credentials. |
-| `MSSQL_ACCESS` | `readonly` | `readonly` rejects writes; `readwrite` allows them. |
+| `MSSQL_ACCESS` | `readonly` | Switch to `readwrite` to allow writes when the other safeguards are met. |
 | `MSSQL_ENCRYPT` | `true` | Encrypt the SQL connection. |
 
 `MSSQL_PORT` defaults to `1433`. Named instances, Windows authentication, several connections and
 every limit are documented in the
 [full environment table](https://github.com/vadidlava/mcp_mssql/blob/main/docs/README.md#important-environment-variables).
-The server also reads a `.env` file from its working directory; variables set by the client take
-precedence.
 
 ## Tools
 
@@ -280,9 +282,7 @@ precedence.
 | Diagnostics and security | `server_info`, `database_health`, `activity_snapshot`, `performance_report`, `security_audit` |
 | Exports | `export_start`, `export_status`, `export_cancel` |
 
-There are 26 tools by default and 27 with the full profile. `query_run` and `query_plan` reject DML, DDL and `EXEC`. `execute_sql` is hidden
-unless the profile is `full`. `procedure_exec` only runs procedures matched by the allow-list and is
-not a sandbox.
+`query_run` and `query_plan` reject DML, DDL and `EXEC`. See the [user guide](https://github.com/vadidlava/mcp_mssql/blob/main/docs/README.md) for tool inputs and examples.
 
 ## Security defaults
 
@@ -290,35 +290,51 @@ not a sandbox.
   hides `execute_sql`.
 - **Writes need three things.** A `readwrite` connection, the `full` profile and `confirm:true` on
   the call. `DELETE`, `TRUNCATE`, `DROP` and similar statements also require explicit human approval
-  through MCP elicitation; if the client cannot ask, nothing runs.
+  through MCP elicitation. The server denies the call if the client cannot ask for approval.
 - **Rows and responses are bounded.** Defaults are `MSSQL_MCP_MAX_ROWS=500` rows per response,
   `MSSQL_MCP_MAX_RESPONSE_CHARS=50000` serialized characters and `MSSQL_MCP_MAX_CELL_CHARS=8000` per
   string cell. `MSSQL_MCP_MAX_AFFECTED_ROWS=1000` caps DML.
-- **Procedures are contained.** `procedure_exec` uses an isolated connection and a transaction that
-  is rolled back, blocks `xp_*` and the dynamic-SQL entry points (`sp_executesql`, `sp_execute`,
-  `sp_prepare`), does not inspect the body of an allow-listed procedure, and needs an allow-list entry.
-- **Nothing is inferred from configuration.** Use a least-privilege SQL login: the SQL guard is
-  defense in depth, not a replacement for database permissions. The server never returns passwords.
+- **Procedures use an isolated connection with rollback.** `procedure_exec` requires an allow-list
+  entry and blocks `xp_*` and the dynamic-SQL entry points (`sp_executesql`, `sp_execute`,
+  `sp_prepare`). It runs the procedure body as written. If the procedure commits or otherwise ends
+  its transaction, the call returns an error and rollback is no longer guaranteed.
+- **SQL Server permissions remain in force.** Use a least-privilege SQL login. The server never
+  returns passwords.
 
-## Verify the client sees it
+## Other installation options
 
-1. Restart the client after saving its configuration.
-2. Open its MCP servers or tools view. A healthy connection lists 26 tools in `readonly`, or 27 with the full profile.
-3. Call `connections_list`; it lists the configured aliases and never opens a connection.
-4. Call `connections_test`; it opens the connection and returns the server version, current
-   database, login and configured TLS settings.
+### Global npm installation
 
-If the server is missing, its `stderr` log explains why: a missing build, an unset password variable
-or a malformed configuration file.
+```shell
+npm install -g @vadidlava/mssql-mcp
+```
+
+Set `mssql-mcp` as the client command with no arguments and keep the same connection variables.
+
+### Build from source
+
+From a checkout, install dependencies and build the server.
+
+```shell
+npm ci
+npm run build
+```
+
+Point your client at `node` with `<repo>/dist/index.js` as its argument and keep the same connection
+variables. In OpenCode set `"command": ["node", "<repo>/dist/index.js"]`. In Codex set
+`command = "node"` and `args = ["<repo>/dist/index.js"]`.
+
+The server speaks MCP over `stdin`/`stdout` and logs to `stderr`. A manual `node dist/index.js`
+launch waits for MCP messages and exits when its input stream closes.
 
 ## Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
-| The client does not list the server, or it exits immediately | Node.js 22+, `npm run build` was run, `<path-to-checkout>/dist/index.js` exists, and the client file is valid JSON or TOML. |
+| The client does not list the server, or it exits immediately | Check the `stderr` log, Node.js version and client JSON or TOML. For a source build, confirm `<repo>/dist/index.js` exists. |
 | `CONFIG_ERROR` at startup | No connection is configured, or `MSSQL_PASSWORD` is missing. |
 | TLS or certificate error | Use a valid certificate, or set `MSSQL_TRUST_SERVER_CERTIFICATE=true` on an isolated lab server. |
-| `ELOGIN` / login failed | Credentials, database access, and whether SQL authentication is enabled. Windows authentication also needs `msnodesqlv8`, an ODBC driver and `MSSQL_WINDOWS_AUTH=true`. |
+| `ELOGIN` / login failed | Check the credentials, database access and authentication mode. For Windows authentication, check `msnodesqlv8`, the ODBC driver and `MSSQL_WINDOWS_AUTH=true`. |
 
 More cases, including timeouts and truncated responses, are in the
 [user guide](https://github.com/vadidlava/mcp_mssql/blob/main/docs/README.md#troubleshooting).
@@ -336,15 +352,13 @@ More cases, including timeouts and truncated responses, are in the
 | [Contributing](https://github.com/vadidlava/mcp_mssql/blob/main/CONTRIBUTING.md) | Branch flow, required checks, local setup and defect reports |
 | [Changelog](https://github.com/vadidlava/mcp_mssql/blob/main/CHANGELOG.md) | Notable changes per release |
 
-The links are absolute so they keep working on the npm package page, where only this root README is
-rendered.
+## Contributing
 
-## License and contributing
+Open pull requests against `develop`. CI runs these checks on Node.js 22.
 
-Released under the [Apache License 2.0](https://github.com/vadidlava/mcp_mssql/blob/main/LICENSE).
-
-Contributions are welcome. Work happens on `develop` behind a pull request, and every pull request
-must pass `npm run typecheck`, `npm run format:check`, `npm test` and `npm run build` on Node.js 22.
-Read [CONTRIBUTING.md](https://github.com/vadidlava/mcp_mssql/blob/main/CONTRIBUTING.md) before
-opening one, and report defects through the
-[defect register](https://github.com/vadidlava/mcp_mssql/blob/main/docs/fixes/README.md).
+```shell
+npm run typecheck
+npm run format:check
+npm test
+npm run build
+```
