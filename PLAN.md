@@ -804,6 +804,26 @@ Rules of this mapping: each PLAN.md section 4 step names its stage; a silent dev
 - Team for this task: reviewer A, tester, git-ops, orchestrator.
 - Next trigger: periodic evaluation after 10 delegated tasks.
 
+### Evaluación periódica — 2026-12-24 (decimocuarta; disparador alcanzado: 10/10 delegaciones desde la decimotercera)
+
+- **Evidencia del periodo:** reemisión de reviewer A hasta obtener `- Verdict: Approve with nits`; re-chequeo de formato (A y B PASS); preflight 79 y commit `3c58a14` (13 archivos); preflight 80 y commit `7f0657f`; preflight 81 y commit `d5111ef`; petición del usuario «haz commit y push» y preflight 82. Todos los preflights por fallback manual (exit 9009).
+- **Definiciones:** los siete subagentes se leyeron completos en la octava evaluación de esta sesión y no se modificaron después; `AGENTS.md` 93 líneas (< 200).
+- tester: keep — evidencia literal en cada preflight y verificación; detectó las dos veces el fallo de forma del informe de A.
+- reviewer: keep — re-revisión acotada y aprobación; el problema de forma del informe de A es de plantilla y se resolvió por reemisión.
+- git-ops: keep — tres commits exactos en `develop` con rutas explícitas, sin push ni tag, y `main` intacta.
+- architect: keep — conformidad etapa 10 CONFORME sin desvíos ni veto.
+- coder, maintainer, technical-lead: keep — sin uso nuevo en el periodo; sus encargos previos quedaron verificados.
+- Roles generables: ninguno justificado.
+- **Equipo para esta tarea:** `git-ops` (commit del apunte y push de `develop` a `origin`), `tester` (preflight 82), `orchestrator` (registro).
+- **Chequeo de secuencia:** panorama existed and the gates were defined by the architect before any code was delegated; conformidad de etapa 10 registrada; sin desvíos.
+- **Defecto recurrente:** el marcador `- ` de la línea de veredicto exigió dos reemisiones por no copiar el regex exacto en la instrucción; regla ya anotada en §11. El bucle de commits de `PLAN.md` se debió a registrar mientras git-ops trabajaba; se cerró con commits acotados a `PLAN.md` y el árbol limpio.
+- **Autoevaluación (ocho preguntas):** (1) todo lo concreto se delegó; solo edité `PLAN.md`. (2) Briefs ejecutables; el de formato de A necesitó reintento. (3) Trazabilidad: cierre → petición de commit y push → §10. (4) Decisiones a tiempo; el commit del apunte y el push es la orden explícita del usuario. (5) Presupuestos: sin ciclos nuevos; el push es una acción autorizada explícitamente por el usuario. (6) Reverificación: leí los refs de git y la salida literal. (7) Sin paralelismo de escritura. (8) Sin fallo de secuencia.
+- **Revisión del flujo:** sin enmienda.
+- **Autoevaluación del orquestador — cambio de definición:** ninguno.
+- **Siguiente disparador:** evaluación periódica tras 10 tareas delegadas. Contador reiniciado a 0.
+- Team for this task: git-ops, tester, orchestrator.
+- Next trigger: periodic evaluation after 10 delegated tasks.
+
 ## 10. Resumable state
 
 - Task state: blocked — updated: 2026-12-12 19:46 UTC — next step: obtain authorized independent validation for the initial record and unblock validation of the first tester brief.
@@ -1335,6 +1355,14 @@ Rules of this mapping: each PLAN.md section 4 step names its stage; a silent dev
 - **Cierre operativo de `fix_011` completado, 2026-12-24.** `develop` contiene `3c58a14` (`fix(fix_011): accept read-only OPENQUERY in query_run and query_plan`, 13 archivos, 1277 inserciones/12 eliminaciones) y `7f0657f` (`docs(plan): record fix_011 closing evidence`); `main` intacta en `732dbc7`. Este registro final se confirma en el commit siguiente de `develop` (solo `PLAN.md`), sin push ni tag; `opencode.json` sigue sin trackear.
 - Task state: done — updated: 2026-12-24 — `fix_011` cerrado en `resuelto` (no `verificado`); nada pendiente del orquestador; queda para el usuario la verificación en vivo tras `npm run build` y reiniciar el cliente MCP, y el push/publicación si los decide. Delegaciones desde la última evaluación periódica: 7 / trigger 10.
 - Preflight 81 despachado, 2026-12-24: `tester` session `ses_d56c8a9d1ffewovlJkIEnVowIA`, validación del brief de `git-ops` para el commit del registro final (`PLAN.md`, mensaje `docs(plan): record fix_011 final state`). Delegaciones desde la última evaluación periódica: 8 / trigger 10.
+- Preflight 81 resultado, 2026-12-24 (`ses_d56c8a9d1ffewovlJkIEnVowIA`): `python3 … validate-brief.py` → exit **9009** (alias de Store). Fallback manual (a)–(d): **PASS** — 5 ítems, 1 cita `file:line` verificada, 7 encabezados, sin descubrimiento. Brief válido.
+- git-ops despachado y resultado (commit del registro final), 2026-12-24 (`ses_d56c83049ffeT5U4kC1DSCqIxa`): `git add -- PLAN.md` exit 0; `git diff --cached --stat` → `PLAN.md | 6 ++++++`; `git commit -m "docs(plan): record fix_011 final state"` exit 0 → **`[develop d5111ef]`**; `git log -1 --oneline` → `d5111ef docs(plan): record fix_011 final state`; `git status --porcelain` → solo `?? opencode.json`; rama `develop`, sin push ni tag, `main` intacta. Delegaciones desde la última evaluación periódica: 9 / trigger 10.
+- Petición del usuario, 2026-12-24: «haz commit y push». Se registra este apunte en `PLAN.md`, se commitea y se empuja `develop` a `origin/develop` con `git-ops` (sin tags, sin tocar `main`).
+- Task state: in progress — updated: 2026-12-24 — petición del usuario «haz commit y push»: next step: preflight del brief de `git-ops` (commit de este apunte + `git push origin develop`) y despacho; con el disparador 10/10, evaluación periódica antes del despacho. Delegaciones desde la última evaluación periódica: 9 / trigger 10.
+- Preflight 82 despachado, 2026-12-24: `tester` session `ses_d569346adffehdr8T4iqvHtXy1`, validación del brief de `git-ops` para el commit del apunte y el push de `develop` a `origin`. Delegaciones desde la última evaluación periódica: **10 / trigger 10 — evaluación periódica DUE antes de la siguiente delegación**.
+- Preflight 82 resultado, 2026-12-24 (`ses_d569346adffehdr8T4iqvHtXy1`): `python3 … validate-brief.py` → exit **9009** (alias de Store). Fallback manual (a)–(d): **PASS** — 6 ítems, 1 cita verificada, 7 encabezados, sin descubrimiento; refs de git coinciden (`develop` = `d5111ef…`, `main` = `732dbc7…`). Brief válido.
+- Evaluación periódica (decimocuarta) registrada en §9 el 2026-12-24 (disparador 10/10): definiciones sin cambios; todos keep; sin cambio en `orchestrator.md`. Delegations since last periodic evaluation: 0 / trigger 10 (reset by the evaluation above).
+- Task state: in progress — updated: 2026-12-24 — next step: despachar `git-ops` con el brief validado (commit del apunte `PLAN.md` + `git push origin develop`); resultado se reporta al usuario sin editar más `PLAN.md`. Delegaciones desde la última evaluación periódica: 0 / trigger 10.
 
 ## 11. Learning from this plan
 
