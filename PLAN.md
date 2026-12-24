@@ -2224,6 +2224,14 @@ Subir `develop` (`e1f29d9` + registro) a `origin/develop` y publicar `@vadidlava
 - Se mantiene toda denegación sobre `main` por push directo; el único cambio de `main` es el merge del PR hecho por el usuario.
 - **Decisión del usuario, 2026-12-17 — alcance reducido:** «solo haz commit y push y en otro momento haremos la publicación a npm». No se ejecuta el release 0.1.6: sin bump de versión, sin cierre de fixes, sin rama candidata, sin PR, sin tag y sin publicación; §16 queda como plan futuro y la ampliación de permisos de `git-ops` (§16.8) no se aplica. Alcance de ahora: commit de `PLAN.md` en `develop` y `git push origin develop`.
 
+### 16.9 Ejecución del release — 2026-12-17
+
+- El usuario autorizó abrir el PR y publicar. El commit `5fdc8f3` preparó `develop` y el candidato `b6f7021` conservó las correcciones y excluyó `.agents/` y `.opencode/` del árbol de `main`.
+- En el candidato pasaron la instalación desde el lockfile, la verificación de tipos, el formato, 161 pruebas unitarias, la compilación y `npm pack --dry-run`. El paquete contiene 106 archivos e incluye `dist/index.js`. Las dos pruebas dirigidas en LocalDB constan en los reportes de los fixes.
+- CI y CodeQL pasaron en el [PR #6](https://github.com/vadidlava/mcp_mssql/pull/6). El PR se integró mediante el commit `b06eb1d`, destino de la etiqueta anotada `v0.1.6`.
+- GitHub Actions publicó `@vadidlava/mssql-mcp@0.1.6` el 2026-12-17 a las 23:40 UTC. El registro npm muestra `0.1.6` como `latest` y la procedencia SLSA identifica el mismo commit. [Ejecución de publicación](https://github.com/vadidlava/mcp_mssql/actions/runs/50185254448)
+- La URL del tarball respondió inicialmente HTTP 404 mientras el registro ya listaba `0.1.6` como `latest`. La comprobación posterior devolvió HTTP 200 y confirmó la integridad SHA-512 del archivo. `npx -y @vadidlava/mssql-mcp@0.1.6`, ejecutado fuera del repositorio y sin la configuración de SQL Server, descargó el paquete y arrancó el binario hasta el `CONFIG_ERROR` esperado.
+
 ## 17. Plan — `fix_011`: `OPENQUERY` de solo lectura en `query_run`
 
 Abierto 2026-12-24 a petición del usuario, que reenvía el informe externo «Reporte — habilitar `OPENQUERY` de solo lectura en el MCP SQL local (`mcp-mssql`) — 2026-12-24» de un cliente LLM. Tier 2: toca el guard (`src/core/guard.ts`), el servicio de datos, pruebas, la batería QA, documentación y el registro `docs/fixes/` (11–12 archivos); cruza sesiones. Flujo: `docs/process/WORKFLOW.md` v1 rev 3. OS: Windows (win32) según el entorno de la sesión; shell no sondeada por el orquestador (el tester observó PowerShell 7.7.1/pwsh el 2026-12-17, `PLAN.md:771`). **Estado: borrador — pendiente de aprobación del usuario (etapa 4).**

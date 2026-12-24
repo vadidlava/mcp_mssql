@@ -1,7 +1,7 @@
 {
   "name": "@vadidlava/mssql-mcp",
   "mcpName": "io.github.vadidlava/mssql-mcp",
-  "version": "0.1.5",
+  "version": "0.1.7",
   "description": "MCP server for Microsoft SQL Server with catalog, data, diagnostics and controlled write access",
   "license": "Apache-2.0",
   "repository": {

@@ -1,7 +1,7 @@
 # fix_010 · `export_cancel` de un job en curso tumba el servidor
 
 > **fix_010** · Issue original: — · **Prioridad:** P1 (caída del proceso servidor) · **Proyecto:** `<repo>`
-> **Estado:** verificado · Reportado 2026-12-17 · Corregido 2026-12-17 · Verificado 2026-12-17 · Release —
+> **Estado:** cerrado · Reportado 2026-12-17 · Corregido 2026-12-17 · Verificado 2026-12-17 · Release v0.1.6
 > **Verificación:** suite unitaria (19/19 archivos, 161/161 pruebas) y ejecución en vivo dirigida de `test/integration/fixes-live.test.ts` contra una instancia LocalDB desechable (1 archivo, 2 pruebas superadas) el 2026-12-17.
 > **Reportado por:** informe de pruebas del paquete npm 0.1.5 (2026-12-17).
 
