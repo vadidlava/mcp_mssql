@@ -269,6 +269,30 @@ function buildCases() {
             args: { connection: "qa_battery_missing_alias" },
             expect: "NOT_FOUND",
         },
+        {
+            id: "N12",
+            tool: "query_run",
+            args: {
+                sql: "SELECT 1 AS X FROM OPENQUERY(REMOTE,'DELETE FROM dbo.T')",
+            },
+            expect: "PERMISSION_DENIED",
+        },
+        {
+            id: "N13",
+            tool: "query_run",
+            args: {
+                sql: "SELECT * INTO #qa_battery_openquery FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL')",
+            },
+            expect: "PERMISSION_DENIED",
+        },
+        {
+            id: "N14",
+            tool: "query_run",
+            args: {
+                sql: "SELECT * FROM OPENROWSET(BULK 'c:\\data.txt', SINGLE_CLOB) AS x",
+            },
+            expect: "PERMISSION_DENIED",
+        },
     ];
 }
 

@@ -23,7 +23,7 @@ Primera llamada de una sesión: `connections_list` (o `connections_test`) para v
 
 ## 2. `query_run`
 
-**Acepta:** `SELECT`, `WITH`, `DECLARE`, `SET`, tablas variables, `INSERT INTO @tabla` y varias sentencias separadas por `GO` (el separador se quita antes de ejecutar).
+**Acepta:** `SELECT`, `WITH`, `DECLARE`, `SET`, tablas variables, `INSERT INTO @tabla`, `OPENQUERY(<servidor>, '<consulta>')` de solo lectura y varias sentencias separadas por `GO` (el separador se quita antes de ejecutar). `OPENQUERY` va dentro de un `SELECT`/`WITH` exterior, con un servidor enlazado como identificador simple (o delimitado por `[...]`/`"..."`) y un segundo argumento literal con una única consulta interna que empieza por `SELECT` o `WITH`, sin `;`, sin palabras de escritura, ejecución o PL/SQL y sin entrecomillado `q'...'`.
 
 **Devuelve:** el primer result set en `columns`/`rows`/`rowCount`. Si hay varios, `multipleResultSets: true` y `resultSets[]` con cada bloque. Cada respuesta incluye `elapsedMs` y `statements` con la clase de cada sentencia.
 
@@ -34,6 +34,7 @@ Primera llamada de una sesión: `connections_list` (o `connections_test`) para v
 | `EXEC <procedimiento>` | `PERMISSION_DENIED` |
 | `UPDATE`, `INSERT`, `DELETE`, DDL | `PERMISSION_DENIED` |
 | `SELECT ... INTO`, `COMMIT`, `OPENROWSET`, `BULK` | `PERMISSION_DENIED` |
+| `OPENQUERY` con consulta interna no de lectura (o variable, concatenación o `;`) | `PERMISSION_DENIED` con mensaje específico `OPENQUERY rejected: …` |
 
 **Parámetros:** siempre con nombre (`params`), nunca concatenados en el SQL. Un parámetro no usado o con nombre distinto produce un error de SQL Server, no del MCP.
 

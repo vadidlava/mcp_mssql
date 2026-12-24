@@ -277,6 +277,8 @@ Executing a procedure is the operator's decision: `procedure_exec` runs only wha
 
 `query_run` and `query_plan` reject DML, DDL, `EXEC`, `SELECT INTO`, `OPENROWSET`, `BULK`, `WAITFOR` and other unsafe statements. `query_run` additionally accepts `DECLARE @v`, `SET @v = ...` and `INSERT INTO @v` so read-only scripts with table variables work. The variable mode still rejects `OUTPUT ... INTO`, a second `INTO` clause and `NEXT VALUE FOR`, because those can write to a real table or advance a sequence. This guard is defense in depth; the SQL login's permissions are the real boundary.
 
+`query_run` and `query_plan` also accept read-only `OPENQUERY`: only in those two tools, inside an outer `SELECT`/`WITH` statement, with a simple linked-server identifier (or one delimited by `[...]`/`"..."`) and a string-literal second argument holding a single inner query that starts with `SELECT` or `WITH`. The inner query must not contain `;`, write, execution or PL-SQL keywords (`INSERT`, `UPDATE`, `DELETE`, `MERGE`, `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `RENAME`, `GRANT`, `REVOKE`, `DENY`, `EXEC`, `EXECUTE`, `CALL`, `BEGIN`, `DECLARE`, `COMMIT`, `ROLLBACK`, `SAVE`, `SAVEPOINT`, `INTO`, `WAITFOR`, `OPENQUERY`, `OPENROWSET`, `OPENDATASOURCE`, `BULK`, `NEXTVAL`) or Oracle alternative quoting `q'...'`; a nested `OPENQUERY` is rejected. `export_start`, `execute_sql` and `procedure_exec` are unchanged; `OPENROWSET` and `OPENDATASOURCE` remain rejected. A rejected `OPENQUERY` returns `PERMISSION_DENIED` with the specific message `OPENQUERY rejected: <reason>` and a `hint`.
+
 `GO` is an SSMS separator, not T-SQL. It is removed before execution, so a script with `GO` is sent as one batch. `GO n` with `n > 1` is rejected because executing it once is not equivalent to SSMS; use separate calls if repetition is required. A `GO` inside a multi-line string literal is not supported.
 
 `procedure_exec` uses a transaction and an isolated connection, but a rollback cannot undo a `COMMIT` or a non-transactional side effect performed inside the procedure. Use a least-privilege login and review the allowed procedures.
@@ -652,7 +654,7 @@ Any `{env:NAME}` that is not set is reported as `BLOCKED` with the variable name
 | Command | What it runs |
 | --- | --- |
 | `npm run qa:live` | Regression checks for `security_audit {scope:"logins"}`, `performance_report` (all four reports), 20 timeouts at `timeoutMs:1`, a real SQL error as control and `procedure_exec {timeoutMs:1}`. |
-| `npm run qa:battery [alias ...]` | 22 positive and 11 negative tool calls covering connections, catalog, `query_run` (parameters, `GO` batches, table variables, `maxRows`), plan, diagnostics, `procedure_exec` with rollback, exports, and rejections (writes, `EXEC` in `query_run`, `SELECT INTO`, `COMMIT`, `xp_cmdshell`, procedures outside the allow-list, `execute_sql` not exposed, timeouts, unknown alias). |
+| `npm run qa:battery [alias ...]` | 22 positive and 14 negative tool calls covering connections, catalog, `query_run` (parameters, `GO` batches, table variables, `maxRows`), plan, diagnostics, `procedure_exec` with rollback, exports, and rejections (writes, `EXEC` in `query_run`, `SELECT INTO`, `COMMIT`, `xp_cmdshell`, procedures outside the allow-list, `execute_sql` not exposed, timeouts, unknown alias, `OPENQUERY` with a write inner query, `SELECT ... INTO` over `OPENQUERY`, `OPENROWSET`). |
 
 Optional variables for `npm run qa:battery`. Cases that need an unset variable are reported as `SKIPPED` with the reason:
 

@@ -137,6 +137,7 @@ export class DataService {
         const batch = SqlText.normalizeBatch(input.sql);
         const classification = SqlGuard.assertReadOnly(batch, {
             allowVariables: true,
+            allowOpenQuery: true,
         });
         const spec = this.context.registry.getSpec(input.connection);
         const maxRows = Numbers.clamp(
@@ -539,7 +540,10 @@ export class DataService {
 
     async queryPlan(input: QueryPlanInput) {
         const batch = SqlText.normalizeBatch(input.sql);
-        SqlGuard.assertReadOnly(batch, { allowVariables: true });
+        SqlGuard.assertReadOnly(batch, {
+            allowVariables: true,
+            allowOpenQuery: true,
+        });
         const spec = this.context.registry.getSpec(input.connection);
         const timeoutMs = Numbers.clamp(
             input.timeoutMs,

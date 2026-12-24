@@ -2,6 +2,72 @@ import { describe, expect, it } from "vitest";
 import { SqlGuard } from "../src/core/guard";
 import { AppError } from "../src/core/errors";
 
+const OPENQUERY_READS: Array<[string, string]> = [
+    [
+        "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL')",
+        "SELECT",
+    ],
+    [
+        "SELECT R.X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL') AS R JOIN dbo.T AS t ON t.Id = R.X",
+        "SELECT",
+    ],
+    [
+        "WITH remote_rows AS (SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL')) SELECT X FROM remote_rows",
+        "WITH",
+    ],
+    [
+        "select 1 as x from openquery(remote,'select 1 as x from dual')",
+        "SELECT",
+    ],
+    [
+        "SELECT 1 AS X FROM OPENQUERY([REMOTE],'SELECT 1 AS X FROM DUAL')",
+        "SELECT",
+    ],
+    [
+        `SELECT 1 AS X FROM OPENQUERY("REMOTE",'SELECT 1 AS X FROM DUAL')`,
+        "SELECT",
+    ],
+    [
+        "SELECT a.X, b.Y FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL') AS a JOIN OPENQUERY(REMOTE,'SELECT 2 AS Y FROM DUAL') AS b ON a.X = b.Y",
+        "SELECT",
+    ],
+    [
+        "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT ''DELETE'' AS note FROM DUAL')",
+        "SELECT",
+    ],
+    [
+        "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT ''it''''s'' AS note FROM DUAL')",
+        "SELECT",
+    ],
+];
+
+const OPENQUERY_REJECTIONS = [
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'DELETE FROM dbo.T')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'UPDATE dbo.T SET a = 1')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'INSERT INTO dbo.T (a) VALUES (1)')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'MERGE dbo.T AS t USING dbo.S AS s ON t.Id = s.Id WHEN MATCHED THEN DELETE')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'CREATE TABLE dbo.T (a int)')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'DROP TABLE dbo.T')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'ALTER TABLE dbo.T ADD a int')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'TRUNCATE TABLE dbo.T')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1; DELETE FROM dbo.T')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'BEGIN TRAN; SELECT 1')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'DECLARE @x int')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'EXECUTE dbo.P')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'CALL dbo.P()')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT a FROM dbo.T FOR UPDATE')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT NEXTVAL FROM DUAL')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT q''[DELETE]'' FROM DUAL')",
+    "SELECT 1 AS X FROM OPENQUERY(@srv,'SELECT 1 AS X FROM DUAL')",
+    "SELECT 1 AS X FROM OPENQUERY([REMOTE].[DB],'SELECT 1 AS X FROM DUAL')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE.DB,'SELECT 1 AS X FROM DUAL')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,@sql)",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT ' + '1')",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL', 1)",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL'",
+    "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM OPENQUERY(OTHER,''SELECT 1 AS X FROM DUAL'')')",
+];
+
 describe("SQL guard", () => {
     it("accepts SELECT and CTE queries", () => {
         expect(
@@ -170,5 +236,89 @@ describe("SQL guard", () => {
             expect(hint).not.toContain("execute_sql");
             expect(hint).toContain("DECLARE");
         }
+    });
+
+    it.each(OPENQUERY_READS)(
+        "accepts a read-only OPENQUERY when allowOpenQuery is enabled: %s",
+        (sql, keyword) => {
+            const classification = SqlGuard.classify(sql, {
+                allowOpenQuery: true,
+            });
+            expect(classification.isReadOnly).toBe(true);
+            expect(classification.statements).toHaveLength(1);
+            expect(classification.statements[0]?.kind).toBe("read");
+            expect(classification.statements[0]?.keyword).toBe(keyword);
+            expect(() =>
+                SqlGuard.assertReadOnly(sql, { allowOpenQuery: true }),
+            ).not.toThrow();
+        },
+    );
+
+    it.each(OPENQUERY_READS)(
+        "keeps OPENQUERY blocked when allowOpenQuery is not enabled: %s",
+        (sql) => {
+            expect(SqlGuard.classify(sql).isReadOnly).toBe(false);
+            expect(
+                SqlGuard.classify(sql, { allowOpenQuery: false }).isReadOnly,
+            ).toBe(false);
+            expect(() => SqlGuard.assertReadOnly(sql)).toThrow(AppError);
+        },
+    );
+
+    it.each(OPENQUERY_REJECTIONS)(
+        "rejects an invalid OPENQUERY with a specific permission error: %s",
+        (sql) => {
+            const caught = (() => {
+                try {
+                    SqlGuard.classify(sql, { allowOpenQuery: true });
+                    return undefined;
+                } catch (error) {
+                    return error;
+                }
+            })();
+            expect(caught).toBeInstanceOf(AppError);
+            const appError = caught as AppError;
+            expect(appError.code).toBe("PERMISSION_DENIED");
+            expect(appError.message).not.toBe(
+                "This tool only accepts read-only SQL.",
+            );
+            expect(appError.hint).toBeTruthy();
+            expect(appError.hint).toContain("OPENQUERY");
+
+            expect(() =>
+                SqlGuard.assertReadOnly(sql, { allowOpenQuery: true }),
+            ).toThrow(AppError);
+        },
+    );
+
+    it.each([
+        "SELECT * FROM OPENROWSET(BULK 'c:\\data.txt', SINGLE_CLOB) AS x",
+        "SELECT 1 AS X FROM OPENROWSET('SQLNCLI','Server=REMOTE;Trusted_Connection=yes;','SELECT 1')",
+        "SELECT 1 AS X FROM OPENDATASOURCE('SQLNCLI','Data Source=REMOTE').Demo.dbo.T",
+        "SELECT * INTO dbo.Copy FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL')",
+        "UPDATE dbo.T SET a = 1 FROM OPENQUERY(REMOTE,'SELECT 1 AS a FROM DUAL') AS q",
+    ])(
+        "keeps other remote or write constructs rejected with allowOpenQuery: %s",
+        (sql) => {
+            expect(
+                SqlGuard.classify(sql, { allowOpenQuery: true }).isReadOnly,
+            ).toBe(false);
+            expect(() =>
+                SqlGuard.assertReadOnly(sql, { allowOpenQuery: true }),
+            ).toThrow(AppError);
+        },
+    );
+
+    it.each([
+        "SET @x = (SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL'))",
+        "INSERT INTO @x SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL')",
+        "DECLARE @x TABLE (a int); INSERT INTO @x SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL')",
+    ])("keeps OPENQUERY out of variable statements: %s", (sql) => {
+        expect(
+            SqlGuard.classify(sql, {
+                allowVariables: true,
+                allowOpenQuery: true,
+            }).isReadOnly,
+        ).toBe(false);
     });
 });

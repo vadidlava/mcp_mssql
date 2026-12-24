@@ -17,8 +17,9 @@ fix, para conservar el orden y el histórico aunque el repo cambie de forma.
 | [fix_008](fix_008-docs-hidden-files/)             | —     | Los archivos ocultos en `docs/` hacen fallar la suite                | P3   | CERRADO    | 2026-12-16 | 2026-12-16 | v0.1.4  |
 | [fix_009](fix_009-data-search-single-column/)      | —     | `data_search` falla con una sola columna en `columns`                | P2   | verificado | 2026-12-17 | 2026-12-17 | —       |
 | [fix_010](fix_010-export-cancel-crash/)            | —     | `export_cancel` de un job en curso tumba el servidor                 | P1   | verificado | 2026-12-17 | 2026-12-17 | —       |
+| [fix_011](fix_011-openquery-readonly/)             | —     | `query_run` rechaza `OPENQUERY` de solo lectura                      | P2   | resuelto   | 2026-12-24 | —          | —       |
 
-Próximo número libre: **`fix_011`**.
+Próximo número libre: **`fix_012`**.
 
 ## Convención
 
