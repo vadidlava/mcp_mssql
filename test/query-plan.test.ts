@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppContext } from "../src/core/context";
 import type { ServiceDependencies } from "../src/core/dependencies";
+import { AppError } from "../src/core/errors";
 import { RowStream } from "../src/core/stream";
 import { CatalogService } from "../src/features/catalog/service";
 import { DataService } from "../src/features/data/service";
@@ -107,5 +108,34 @@ describe("query_plan", () => {
             "SET SHOWPLAN_XML OFF",
         );
         expect(close).toHaveBeenCalledOnce();
+    });
+
+    it("accepts a read-only OPENQUERY query", async () => {
+        const { request, service } = fakeContext();
+        const sql =
+            "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL')";
+
+        await service.queryPlan({ sql });
+
+        expect(request.query).toHaveBeenCalledWith(sql);
+        expect(request.batch).toHaveBeenNthCalledWith(1, "SET SHOWPLAN_XML ON");
+    });
+
+    it("rejects a non-read OPENQUERY inner query before creating a request", async () => {
+        const { request, service } = fakeContext();
+        const sql = "SELECT 1 AS X FROM OPENQUERY(REMOTE,'DELETE FROM dbo.T')";
+
+        const caught = await service.queryPlan({ sql }).then(
+            () => undefined,
+            (error: unknown) => error,
+        );
+
+        expect(caught).toBeInstanceOf(AppError);
+        expect((caught as AppError).code).toBe("PERMISSION_DENIED");
+        expect((caught as AppError).message).not.toBe(
+            "This tool only accepts read-only SQL.",
+        );
+        expect(request.batch).not.toHaveBeenCalled();
+        expect(request.query).not.toHaveBeenCalled();
     });
 });

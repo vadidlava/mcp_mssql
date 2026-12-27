@@ -216,7 +216,10 @@ it cannot undo non-transactional side effects, so the allow-list stays closed by
 
 `query_run` never reaches this pipeline: it accepts only reads plus `DECLARE`/`SET` of variables
 and `INSERT` into a table variable, and rejects `EXEC`, `SELECT INTO`, `OPENROWSET`, `BULK`,
-`WAITFOR`, `OUTPUT ... INTO` and `NEXT VALUE FOR`.
+`WAITFOR`, `OUTPUT ... INTO` and `NEXT VALUE FOR`. `query_run` and `query_plan` also accept
+read-only `OPENQUERY` with the same prior validation (a literal inner query starting with
+`SELECT`/`WITH`, no `;`, no write/execution/PL-SQL keyword, no `q'...'`); no other path
+(`export_start`, `execute_sql`, `procedure_exec` or the variable-statement mode) enables it.
 
 ---
 

@@ -28,6 +28,11 @@ export interface ClassifyOptions {
      * variable. Dynamic SQL stays blocked because EXEC is still forbidden.
      */
     allowVariables?: boolean;
+    /**
+     * Allow OPENQUERY(server, 'query') inside SELECT/WITH when the inner query is a
+     * single read-only statement. Defaults to false.
+     */
+    allowOpenQuery?: boolean;
 }
 
 const DML = new Set(["INSERT", "UPDATE", "DELETE", "MERGE"]);
@@ -60,6 +65,48 @@ const OTHER_WRITE = new Set([
 
 type VariableStatement = "declare" | "set" | "insert-into-variable";
 
+type GuardToken =
+    | { type: "word"; value: string; start: number; end: number }
+    | { type: "quoted"; value: string; start: number; end: number }
+    | { type: "string"; value: string; start: number; end: number }
+    | { type: "punct"; value: string; start: number; end: number }
+    | { type: "other"; value: string; start: number; end: number };
+
+/**
+ * Words that make an OPENQUERY inner query anything other than a single read.
+ * Checked as whole identifiers outside literals and comments.
+ */
+const OPENQUERY_BODY_FORBIDDEN = new Set([
+    "INSERT",
+    "UPDATE",
+    "DELETE",
+    "MERGE",
+    "CREATE",
+    "ALTER",
+    "DROP",
+    "TRUNCATE",
+    "RENAME",
+    "GRANT",
+    "REVOKE",
+    "DENY",
+    "EXEC",
+    "EXECUTE",
+    "CALL",
+    "BEGIN",
+    "DECLARE",
+    "COMMIT",
+    "ROLLBACK",
+    "SAVE",
+    "SAVEPOINT",
+    "INTO",
+    "WAITFOR",
+    "OPENQUERY",
+    "OPENROWSET",
+    "OPENDATASOURCE",
+    "BULK",
+    "NEXTVAL",
+]);
+
 /**
  * Statement classifier used by every execution path. It is a token/lexical
  * guard, not a T-SQL parser: database permissions remain the final control.
@@ -74,11 +121,20 @@ export class SqlGuard {
         }
 
         const sanitized = SqlGuard.sanitize(sql);
+        const originalStatements =
+            options.allowOpenQuery === true
+                ? SqlGuard.splitStatements(sql)
+                : [];
         const statements = sanitized
             .split(";")
-            .map((statement) => statement.trim())
-            .filter(Boolean)
-            .map((statement) => SqlGuard.classifyStatement(statement, options));
+            .map((statement, index) => ({
+                statement: statement.trim(),
+                original: originalStatements[index] ?? statement,
+            }))
+            .filter(({ statement }) => statement.length > 0)
+            .map(({ statement, original }) =>
+                SqlGuard.classifyStatement(statement, original, options),
+            );
 
         if (statements.length === 0) {
             throw new AppError("VALIDATION_ERROR", "SQL text cannot be empty.");
@@ -216,6 +272,282 @@ export class SqlGuard {
         return false;
     }
 
+    private static tokenize(sql: string): GuardToken[] {
+        const tokens: GuardToken[] = [];
+        let index = 0;
+
+        while (index < sql.length) {
+            const current = sql[index]!;
+            const next = sql[index + 1];
+
+            if (/\s/.test(current)) {
+                index++;
+                continue;
+            }
+
+            if (current === "-" && next === "-") {
+                index += 2;
+                while (index < sql.length && sql[index] !== "\n") index++;
+                continue;
+            }
+
+            if (current === "/" && next === "*") {
+                index += 2;
+                let depth = 1;
+                while (index < sql.length && depth > 0) {
+                    if (sql[index] === "/" && sql[index + 1] === "*") {
+                        depth++;
+                        index += 2;
+                    } else if (sql[index] === "*" && sql[index + 1] === "/") {
+                        depth--;
+                        index += 2;
+                    } else {
+                        index++;
+                    }
+                }
+                continue;
+            }
+
+            if (current === "'") {
+                const start = index;
+                index++;
+                let value = "";
+                while (index < sql.length) {
+                    if (sql[index] === "'" && sql[index + 1] === "'") {
+                        value += "'";
+                        index += 2;
+                    } else if (sql[index] === "'") {
+                        index++;
+                        break;
+                    } else {
+                        value += sql[index];
+                        index++;
+                    }
+                }
+                tokens.push({ type: "string", value, start, end: index });
+                continue;
+            }
+
+            if (current === "[" || current === '"') {
+                const start = index;
+                const closer = current === "[" ? "]" : '"';
+                index++;
+                let value = "";
+                while (index < sql.length) {
+                    if (sql[index] === closer && sql[index + 1] === closer) {
+                        value += closer;
+                        index += 2;
+                    } else if (sql[index] === closer) {
+                        index++;
+                        break;
+                    } else {
+                        value += sql[index];
+                        index++;
+                    }
+                }
+                tokens.push({ type: "quoted", value, start, end: index });
+                continue;
+            }
+
+            if (/[A-Za-z_@]/.test(current)) {
+                const start = index;
+                index++;
+                while (
+                    index < sql.length &&
+                    /[A-Za-z0-9_@]/.test(sql[index]!)
+                ) {
+                    index++;
+                }
+                tokens.push({
+                    type: "word",
+                    value: sql.slice(start, index),
+                    start,
+                    end: index,
+                });
+                continue;
+            }
+
+            if ("(),;".includes(current)) {
+                tokens.push({
+                    type: "punct",
+                    value: current,
+                    start: index,
+                    end: index + 1,
+                });
+                index++;
+                continue;
+            }
+
+            tokens.push({
+                type: "other",
+                value: current,
+                start: index,
+                end: index + 1,
+            });
+            index++;
+        }
+
+        return tokens;
+    }
+
+    private static splitStatements(sql: string): string[] {
+        const tokens = SqlGuard.tokenize(sql);
+        const statements: string[] = [];
+        let start = 0;
+        for (const token of tokens) {
+            if (token.type === "punct" && token.value === ";") {
+                statements.push(sql.slice(start, token.start));
+                start = token.end;
+            }
+        }
+        statements.push(sql.slice(start));
+        return statements;
+    }
+
+    private static openQueryError(reason: string): AppError {
+        return new AppError(
+            "PERMISSION_DENIED",
+            `OPENQUERY rejected: ${reason}.`,
+            {
+                hint: "Allowed form: OPENQUERY(server, '<single SELECT or WITH query>') with a simple linked-server name and a string literal. Variables, concatenation and ';' are not allowed; OPENROWSET and OPENDATASOURCE remain rejected.",
+            },
+        );
+    }
+
+    private static validateOpenQueryCalls(statement: string): void {
+        const tokens = SqlGuard.tokenize(statement);
+
+        for (let index = 0; index < tokens.length; index++) {
+            const token = tokens[index]!;
+            if (
+                token.type !== "word" ||
+                token.value.toUpperCase() !== "OPENQUERY"
+            ) {
+                continue;
+            }
+
+            const open = tokens[index + 1];
+            if (open?.type !== "punct" || open.value !== "(") {
+                throw SqlGuard.openQueryError(
+                    "OPENQUERY must be called as OPENQUERY(server, 'query')",
+                );
+            }
+
+            const server = tokens[index + 2];
+            if (!server) {
+                throw SqlGuard.openQueryError("unterminated OPENQUERY call");
+            }
+            const serverIsIdentifier =
+                (server.type === "word" &&
+                    /^[A-Za-z_][A-Za-z0-9_]*$/.test(server.value)) ||
+                (server.type === "quoted" && server.value.length > 0);
+            if (!serverIsIdentifier) {
+                throw SqlGuard.openQueryError(
+                    "linked server must be a simple unqualified identifier",
+                );
+            }
+
+            const afterServer = tokens[index + 3];
+            if (!afterServer) {
+                throw SqlGuard.openQueryError("unterminated OPENQUERY call");
+            }
+            if (afterServer.type !== "punct" || afterServer.value !== ",") {
+                if (
+                    (afterServer.type === "other" &&
+                        afterServer.value === ".") ||
+                    (afterServer.type === "punct" && afterServer.value === "(")
+                ) {
+                    throw SqlGuard.openQueryError(
+                        "linked server must be a simple unqualified identifier",
+                    );
+                }
+                throw SqlGuard.openQueryError(
+                    "expected two arguments: OPENQUERY(server, 'query')",
+                );
+            }
+
+            const query = tokens[index + 4];
+            if (!query) {
+                throw SqlGuard.openQueryError("unterminated OPENQUERY call");
+            }
+            if (query.type !== "string") {
+                throw SqlGuard.openQueryError(
+                    "inner query must be a single string literal, not a variable or expression",
+                );
+            }
+
+            const close = tokens[index + 5];
+            if (!close) {
+                throw SqlGuard.openQueryError(
+                    "unterminated OPENQUERY call (missing closing parenthesis)",
+                );
+            }
+            if (close.type === "punct" && close.value === ",") {
+                throw SqlGuard.openQueryError(
+                    "OPENQUERY accepts exactly two arguments",
+                );
+            }
+            if (close.type === "other" && close.value === "+") {
+                throw SqlGuard.openQueryError(
+                    "inner query must be a single string literal (no concatenation)",
+                );
+            }
+            if (close.type !== "punct" || close.value !== ")") {
+                throw SqlGuard.openQueryError(
+                    "expected a closing parenthesis after the inner query",
+                );
+            }
+
+            SqlGuard.validateOpenQueryBody(query.value);
+            index += 5;
+        }
+    }
+
+    private static validateOpenQueryBody(body: string): void {
+        const tokens = SqlGuard.tokenize(body);
+
+        for (let index = 0; index < tokens.length; index++) {
+            const token = tokens[index]!;
+            if (token.type === "word") {
+                const upper = token.value.toUpperCase();
+                const following = tokens[index + 1];
+                if (
+                    (upper === "Q" || upper === "NQ") &&
+                    following?.type === "string" &&
+                    following.start === token.end
+                ) {
+                    throw SqlGuard.openQueryError(
+                        "Oracle alternative quoting (q'...') is not supported",
+                    );
+                }
+                if (OPENQUERY_BODY_FORBIDDEN.has(upper)) {
+                    throw SqlGuard.openQueryError(
+                        `forbidden keyword ${upper} in the inner query`,
+                    );
+                }
+            }
+            if (token.type === "punct" && token.value === ";") {
+                throw SqlGuard.openQueryError(
+                    "semicolons (;) are not allowed in the inner query",
+                );
+            }
+        }
+
+        const first = tokens[0];
+        if (!first) {
+            throw SqlGuard.openQueryError("the inner query is empty");
+        }
+        if (
+            first.type !== "word" ||
+            (first.value.toUpperCase() !== "SELECT" &&
+                first.value.toUpperCase() !== "WITH")
+        ) {
+            throw SqlGuard.openQueryError(
+                "the inner query must start with SELECT or WITH",
+            );
+        }
+    }
+
     private static sanitize(sql: string): string {
         let out = "";
         let index = 0;
@@ -313,20 +645,25 @@ export class SqlGuard {
         );
     }
 
-    private static firstWriteKeyword(text: string): string | undefined {
+    private static firstWriteKeyword(
+        text: string,
+        allowOpenQuery = false,
+    ): string | undefined {
         const tokens = SqlGuard.words(text);
         return tokens.find(
             (token) =>
                 DML.has(token) ||
                 DDL.has(token) ||
                 SECURITY.has(token) ||
-                OTHER_WRITE.has(token) ||
+                (OTHER_WRITE.has(token) &&
+                    !(allowOpenQuery && token === "OPENQUERY")) ||
                 token === "INTO",
         );
     }
 
     private static classifyStatement(
         text: string,
+        original: string,
         options: ClassifyOptions = {},
     ): StatementInfo {
         const trimmed = text.trim();
@@ -368,6 +705,11 @@ export class SqlGuard {
         }
 
         const nonTransactional = SqlGuard.isNonTransactional(trimmed);
+        const allowOpenQuery = options.allowOpenQuery === true;
+
+        if (allowOpenQuery && (first === "SELECT" || first === "WITH")) {
+            SqlGuard.validateOpenQueryCalls(original);
+        }
 
         if (first === "SELECT") {
             if (SqlGuard.realIntoCount(trimmed) > 0) {
@@ -378,7 +720,10 @@ export class SqlGuard {
                     nonTransactional: false,
                 };
             }
-            const forbidden = SqlGuard.firstWriteKeyword(trimmed);
+            const forbidden = SqlGuard.firstWriteKeyword(
+                trimmed,
+                allowOpenQuery,
+            );
             if (forbidden) {
                 return SqlGuard.classifyWrite(forbidden, nonTransactional);
             }
@@ -391,7 +736,10 @@ export class SqlGuard {
         }
 
         if (first === "WITH") {
-            const forbidden = SqlGuard.firstWriteKeyword(trimmed);
+            const forbidden = SqlGuard.firstWriteKeyword(
+                trimmed,
+                allowOpenQuery,
+            );
             if (forbidden) {
                 return SqlGuard.classifyWrite(forbidden, nonTransactional);
             }

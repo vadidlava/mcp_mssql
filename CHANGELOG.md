@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-27
+
+### Fixed
+
+- `query_run` and `query_plan` accept read-only `OPENQUERY(server, 'SELECT ...')` inside an
+  outer `SELECT`/`WITH`, rejecting non-read, variable, concatenated, semicolon or nested forms
+  with a specific `OPENQUERY rejected: ...` `PERMISSION_DENIED`; `export_start`, `execute_sql`
+  and `procedure_exec` stay strict and `OPENROWSET`/`OPENDATASOURCE` remain blocked (`fix_011`).
+
 ## [0.1.7] - 2026-12-19
 
 ### Changed

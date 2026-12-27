@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { AppContext } from "../src/core/context";
 import type { ServiceDependencies } from "../src/core/dependencies";
 import { CatalogService } from "../src/features/catalog/service";
@@ -7,10 +8,24 @@ import { DataService } from "../src/features/data/service";
 import { ProcedureService } from "../src/features/data/procedure";
 import { AppError } from "../src/core/errors";
 import { DiagnosticsService } from "../src/features/diagnostics/service";
+import {
+    ExportJobManager,
+    type ExportJobRequest,
+} from "../src/features/export/jobs";
+import { ExportService } from "../src/features/export/service";
+import { ExportToolFactory } from "../src/features/export/tools";
 import { SecurityService } from "../src/features/security/service";
+import { ToolRegistrar } from "../src/mcp/registrar";
 import { WriteService } from "../src/features/write/service";
 
 const { readRows } = vi.hoisted(() => ({ readRows: vi.fn() }));
+
+type ToolResult = {
+    isError?: boolean;
+    content: Array<{ type: string; text: string }>;
+};
+
+type FakeToolHandler = (args: { sql: string }) => Promise<ToolResult>;
 
 // The services depend on the SqlReader abstraction, not on a module-level
 // function, so the fake replaces the class and keeps the call assertion.
@@ -201,6 +216,141 @@ describe("feature services own their logic", () => {
         ).queryRun({ sql: "SELECT 1 AS a" });
         expect(result.rowCount).toBe(1);
         expect(result.multipleResultSets).toBeUndefined();
+    });
+
+    it("DataService.queryRun accepts a read-only OPENQUERY query", async () => {
+        readRows.mockResolvedValue(rowsResult([{ X: 1 }]));
+        const context = makeContext();
+        const serviceDeps = deps();
+        const catalog = new CatalogService(context, serviceDeps);
+        const sql =
+            "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL')";
+        const result = await new DataService(
+            context,
+            serviceDeps,
+            catalog,
+        ).queryRun({ sql });
+        expect(result.rowCount).toBe(1);
+        expect(result.statements[0]?.kind).toBe("read");
+        expect(readRows).toHaveBeenCalledOnce();
+        expect(readRows.mock.calls[0]?.[2]).toBe(sql);
+    });
+
+    it("DataService.queryRun rejects a non-read OPENQUERY inner query", async () => {
+        const context = makeContext();
+        const serviceDeps = deps();
+        const catalog = new CatalogService(context, serviceDeps);
+        const sql = "SELECT 1 AS X FROM OPENQUERY(REMOTE,'DELETE FROM dbo.T')";
+        const caught = await new DataService(context, serviceDeps, catalog)
+            .queryRun({ sql })
+            .then(
+                () => undefined,
+                (error: unknown) => error,
+            );
+        expect(caught).toBeInstanceOf(AppError);
+        expect((caught as AppError).code).toBe("PERMISSION_DENIED");
+        expect((caught as AppError).message).not.toBe(
+            "This tool only accepts read-only SQL.",
+        );
+        expect(readRows).not.toHaveBeenCalled();
+    });
+
+    it("ExportService.exportToFile still rejects OPENQUERY SQL", async () => {
+        const context = makeContext();
+        const serviceDeps = deps();
+        const service = new ExportService(context, serviceDeps);
+        const caught = await service
+            .exportToFile({
+                sql: "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL')",
+                format: "jsonl",
+                filePath: "out.jsonl",
+                maxRows: 10,
+                maxBytes: 4096,
+                timeoutMs: 1000,
+                csvBom: false,
+                signal: new AbortController().signal,
+            })
+            .then(
+                () => undefined,
+                (error: unknown) => error,
+            );
+        expect(caught).toBeInstanceOf(AppError);
+        expect((caught as AppError).code).toBe("PERMISSION_DENIED");
+        expect((caught as AppError).message).toBe(
+            "This tool only accepts read-only SQL.",
+        );
+    });
+
+    it("ExportJobManager.start still rejects OPENQUERY SQL without creating a job", async () => {
+        const context = makeContext();
+        const serviceDeps = deps();
+        const manager = new ExportJobManager(
+            context,
+            new ExportService(context, serviceDeps),
+        );
+        const request: ExportJobRequest = {
+            sql: "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL')",
+            format: "jsonl",
+            maxRows: 10,
+            maxBytes: 4096,
+            timeoutMs: 1000,
+        };
+        const caught = await manager.start(request, 0).then(
+            () => undefined,
+            (error: unknown) => error,
+        );
+        expect(caught).toBeInstanceOf(AppError);
+        expect((caught as AppError).code).toBe("PERMISSION_DENIED");
+        expect((caught as AppError).message).toBe(
+            "This tool only accepts read-only SQL.",
+        );
+        expect(manager.list()).toHaveLength(0);
+        expect(context.registry.acquire).not.toHaveBeenCalled();
+        expect(readRows).not.toHaveBeenCalled();
+    });
+
+    it("export_start handler still rejects OPENQUERY SQL", async () => {
+        const context = makeContext();
+        const serviceDeps = deps();
+        const jobs = new ExportJobManager(
+            context,
+            new ExportService(context, serviceDeps),
+        );
+        const startSpy = vi.spyOn(jobs, "start");
+        const handlers = new Map<string, FakeToolHandler>();
+        const server = {
+            registerTool: (
+                name: string,
+                _config: unknown,
+                callback: FakeToolHandler,
+            ) => {
+                handlers.set(name, callback);
+            },
+        } as unknown as McpServer;
+        const registrar = new ToolRegistrar(context);
+        const factory = new ExportToolFactory(registrar, jobs);
+        factory.register(server);
+        const handler = handlers.get("export_start");
+        expect(handler).toBeDefined();
+        if (!handler) {
+            throw new Error("export_start handler was not registered");
+        }
+        const sql =
+            "SELECT 1 AS X FROM OPENQUERY(REMOTE,'SELECT 1 AS X FROM DUAL')";
+        const result = await handler({ sql });
+        expect(result.isError).toBe(true);
+        const content = result.content[0];
+        expect(content?.type).toBe("text");
+        const body = JSON.parse(content?.text ?? "{}") as {
+            error?: { code?: string; message?: string };
+        };
+        expect(body.error?.code).toBe("PERMISSION_DENIED");
+        expect(body.error?.message).toBe(
+            "This tool only accepts read-only SQL.",
+        );
+        expect(startSpy).not.toHaveBeenCalled();
+        expect(jobs.list()).toHaveLength(0);
+        expect(readRows).not.toHaveBeenCalled();
     });
 
     it("DataService.dataSearch searches one column without a one-argument CONCAT", async () => {
