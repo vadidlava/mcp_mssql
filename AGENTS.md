@@ -91,5 +91,7 @@ y cierre.
   Se instala con
   `npx -y @vadidlava/mssql-mcp` **desde fuera del repositorio**: dentro de la raíz, `npx` resuelve
   el paquete local y falla.
-- `@vadidlava/mssql-mcp@0.1.7` está en npm (`latest`), con la etiqueta `v0.1.7` y el `gitHead`
-  `e4c0c88db8ed4170c577a849c154b86df677e603` (verificado en el registro el 2026-12-27).
+- `@vadidlava/mssql-mcp@0.1.7` está en npm, con la etiqueta `v0.1.7` y el `gitHead` `e4c0c88db8ed4170c577a849c154b86df677e603` (verificado en el registro el 2026-12-27).
+- `@vadidlava/mssql-mcp@0.1.8` está en npm (`latest`), con la etiqueta `v0.1.8`, el `gitHead`
+  `9db9584acecda717de7c55b0a0b4a6729088cce5` y procedencia SLSA; publicada el 2026-12-27 mediante
+  GitHub Actions con OIDC.

@@ -20,9 +20,8 @@ from a `hotfix/*` branch.
    `npm test` and `npm run build`.
 3. Release: open a PR `develop` -> `main` titled `release vX.Y.Z`.
 4. In the release PR, on `develop`: bump `package.json`, update `CHANGELOG.md` and keep every manifest that carries a version on the same number. `main` receives no direct commit.
-5. After the merge, create the annotated tag `vX.Y.Z` on the merge commit on `main`, and merge `main` back into `develop` so the released state is not lost.
-6. Hotfix: branch `hotfix/<name>` from `main`, PR into `main`, tag a patch release, then merge
-   `main` back into `develop`.
+5. After the merge, create the annotated tag `vX.Y.Z` on the merge commit on `main`. `main` is never merged back into `develop`; every change flows `develop` -> `main`.
+6. Hotfix: branch `hotfix/<name>` from `main`, PR into `main`, tag a patch release.
 
 ## Versioning
 
@@ -60,4 +59,3 @@ shipped in a tag on `main`, so a release marks the matching folders as closed.
 - [ ] `package.json` version bumped
 - [ ] `docs/fixes/README.md` up to date: every fix in the release is `cerrado` with its `Release`
 - [ ] Annotated tag created and pushed
-- [ ] `main` merged back into `develop`
