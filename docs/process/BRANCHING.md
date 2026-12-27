@@ -7,7 +7,7 @@
 | `main` | Released state. Every commit on `main` is a release and is tagged | Forbidden; merge only through a release PR |
 | `develop` | Integration of ongoing work | Allowed by maintainers; PRs preferred |
 | `feature/<name>` | One change | — |
-| `fix/<NNN>-<slug>` | One reported defect, matching its `docs/fixes/fix_<NNN>-<slug>/` folder | — |
+| `fix_<NNN>-<slug>` | One reported defect, matching its `docs/fixes/fix_<NNN>-<slug>/` folder | — |
 | `hotfix/<name>` | Urgent fix branched from `main` | — |
 
 `develop` is the default working branch. `main` only receives merges from `develop` (release) or

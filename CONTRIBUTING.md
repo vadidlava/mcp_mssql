@@ -9,7 +9,7 @@ releases, versioning and dependency rules — lives in
 
 - Work happens on `develop`. `main` only receives release merges (`develop` -> `main`) or hotfixes,
   and every commit on `main` is tagged.
-- Branch `feature/<name>` from `develop` for a change, or `fix/<NNN>-<slug>` for a reported defect.
+- Branch `feature/<name>` from `develop` for a change, or `fix_<NNN>-<slug>` for a reported defect.
   A fix branch matches its `docs/fixes/fix_<NNN>-<slug>/` folder.
 - Open the pull request into `develop` with a short description and the checks you ran.
 - Every pull request must pass the four required checks, which the CI workflow runs on Node.js 22:

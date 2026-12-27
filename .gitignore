@@ -162,3 +162,9 @@ vite.config.ts.timestamp-*
 # Directorios de editor
 /.vscode/
 /.idea/
+
+# Tooling de orquestación (local, no versionado)
+/.agents/
+/.opencode/
+/PLAN.md
+/opencode.json
