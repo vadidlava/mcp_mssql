@@ -1,10 +1,17 @@
 import type sql from "mssql";
 import { AppError, ErrorMapper } from "./errors.js";
 import type { Logger } from "./logger.js";
+import { RowStream } from "./stream.js";
 
 type SettleResult =
     | { settled: true }
     | { settled: false; reason: "timeout" | "error"; error?: unknown };
+
+export interface TransactionState {
+    tranCount: number;
+    xactState: number;
+    transactionId: string;
+}
 
 /**
  * Transaction and resource lifecycle with hard timeouts.
@@ -13,6 +20,100 @@ type SettleResult =
  * begin/commit/rollback and their failure semantics live in one file.
  */
 export class TransactionRunner {
+    /** A managed transaction must still be the same open transaction at the end. */
+    static changed(
+        initial: TransactionState,
+        final: TransactionState,
+    ): boolean {
+        return (
+            final.transactionId !== initial.transactionId ||
+            final.tranCount !== initial.tranCount ||
+            final.xactState !== initial.xactState ||
+            final.xactState !== 1
+        );
+    }
+
+    /**
+     * Reads the transaction identity on the connection. A driver that never
+     * answers is cancelled before failing with `TIMEOUT`: a request left running
+     * on the transaction makes the later `rollback` fail with `EREQINPROG` and
+     * keeps the session open until the server kills it.
+     */
+    static async readState(
+        transaction: sql.Transaction,
+        timeoutMs: number,
+        logger?: Pick<Logger, "warn" | "debug">,
+    ): Promise<TransactionState> {
+        const request = RowStream.createRequest(transaction, timeoutMs);
+        const pending = request.query(
+            "SELECT @@TRANCOUNT AS tran_count, XACT_STATE() AS xact_state, CURRENT_TRANSACTION_ID() AS transaction_id",
+        );
+        // A cancelled request answers afterwards with `ECANCEL`. The race below already
+        // lost, so the rejection has no other consumer: swallowing it here keeps it out
+        // of the unhandled-rejection path and records why the query ended.
+        void pending.catch((error: unknown) => {
+            logger?.debug("Transaction state request failed", {
+                error: error instanceof Error ? error.message : String(error),
+            });
+        });
+        let timer: NodeJS.Timeout | undefined;
+        const timeout = new Promise<never>((_, reject) => {
+            timer = setTimeout(
+                () => {
+                    TransactionRunner.cancelRequest(request, logger);
+                    reject(
+                        new AppError(
+                            "TIMEOUT",
+                            "Transaction state check did not complete in time.",
+                        ),
+                    );
+                },
+                Math.max(timeoutMs + 3000, 5000),
+            );
+        });
+        try {
+            const result = await Promise.race([pending, timeout]);
+            const row = result.recordset?.[0];
+            return {
+                tranCount: Number(row?.tran_count ?? 0),
+                xactState: Number(row?.xact_state ?? -1),
+                transactionId: String(row?.transaction_id ?? ""),
+            };
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    }
+
+    /**
+     * Sends the driver's cancellation packet. The result is captured so a cancel
+     * that never left is not dropped: `false` means the driver refused to send
+     * it and is recorded as a debug line, while a throw is a real failure and is
+     * warned with its message. Either way the caller's flow does not change.
+     */
+    private static cancelRequest(
+        request: sql.Request,
+        logger?: Pick<Logger, "warn" | "debug">,
+    ): void {
+        try {
+            // The bundled `@types/mssql` declares `cancel(): void`, while the
+            // drivers answer `true`/`false`; capturing through `unknown` reads the
+            // real result without trusting the declaration.
+            const sent: unknown = request.cancel();
+            if (sent === false) {
+                logger?.debug("SQL request cancel was not sent", {
+                    sent: false,
+                });
+            }
+        } catch (cancelError) {
+            logger?.warn("SQL request cancellation failed", {
+                error:
+                    cancelError instanceof Error
+                        ? cancelError.message
+                        : String(cancelError),
+            });
+        }
+    }
+
     /**
      * Waits for a promise but never lets a rejected promise become unhandled.
      * The caller receives the reason instead of an empty catch block.

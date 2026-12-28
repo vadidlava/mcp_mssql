@@ -18,8 +18,14 @@ fix, para conservar el orden y el histórico aunque el repo cambie de forma.
 | [fix_009](fix_009-data-search-single-column/)      | —     | `data_search` falla con una sola columna en `columns`                | P2   | CERRADO    | 2026-12-17 | 2026-12-17 | v0.1.6  |
 | [fix_010](fix_010-export-cancel-crash/)            | —     | `export_cancel` de un job en curso tumba el servidor                 | P1   | CERRADO    | 2026-12-17 | 2026-12-17 | v0.1.6  |
 | [fix_011](fix_011-openquery-readonly/)             | —     | `query_run` rechaza `OPENQUERY` de solo lectura                      | P2   | resuelto   | 2026-12-24 | —          | —       |
+| [fix_012](fix_012-unmanaged-batch/)                | —     | `execute_sql` no puede ejecutar lotes con su propia transacción      | P2   | resuelto   | 2026-12-28 | —          | —       |
+| [fix_013](fix_013-batch-validate/)                 | —     | No hay forma de compilar un lote sin ejecutarlo                      | P3   | resuelto   | 2026-12-28 | —          | —       |
+| [fix_014](fix_014-exec-session-state/)             | —     | `SET NOEXEC`/`SET PARSEONLY` pueden contaminar la sesión del pool    | P2   | resuelto   | 2026-12-28 | —          | —       |
+| [fix_015](fix_015-approval-capability-dryrun/)     | —     | Cliente sin elicitación: causa explícita y exención de `dryRun`      | P2   | resuelto   | 2026-12-28 | —          | —       |
+| [fix_016](fix_016-rolledback-transaction-identity/) | —    | `rolledBack:true` declarado sin comprobar la identidad de la transacción | P1 | resuelto | 2026-12-28 | —          | —       |
+| [fix_017](fix_017-dynamic-exec-approval/)          | —     | `EXEC` dinámico con `transaction:false` pasaba sin aprobación        | P2   | resuelto   | 2026-12-28 | —          | —       |
 
-Próximo número libre: **`fix_012`**.
+Próximo número libre: **`fix_018`**.
 
 ## Convención
 

@@ -3,6 +3,7 @@ import { ToolAnnotationsCatalog } from "../../mcp/annotations.js";
 import { requestHumanApproval } from "../../mcp/approval.js";
 import type { ToolRegistrar } from "../../mcp/registrar.js";
 import {
+    batchValidateSchema,
     dataSearchSchema,
     procedureExecSchema,
     queryPlanSchema,
@@ -12,12 +13,14 @@ import {
 } from "./contracts.js";
 import type { ProcedureService } from "./procedure.js";
 import type { DataService } from "./service.js";
+import type { BatchValidator } from "./validator.js";
 
 export class DataToolFactory {
     constructor(
         private readonly registrar: ToolRegistrar,
         private readonly service: DataService,
         private readonly procedureService: ProcedureService,
+        private readonly validator: BatchValidator,
     ) {}
 
     register(server: McpServer): void {
@@ -84,6 +87,19 @@ export class DataToolFactory {
                 annotations: ToolAnnotationsCatalog.READ_ONLY,
             },
             async (args) => this.service.queryPlan(args),
+        );
+
+        this.registrar.register(
+            server,
+            "batch_validate",
+            {
+                title: "Compile a batch without executing it",
+                description:
+                    "Compile a T-SQL batch with SET NOEXEC ON on an isolated connection and return compiles:true or the first server diagnostic (number, line, severity, state). Nothing is executed: no rows, no DML, no DDL. It does not detect runtime errors, missing objects (deferred name resolution), dynamic SQL, permission problems or the body of a procedure.",
+                inputSchema: batchValidateSchema.shape,
+                annotations: ToolAnnotationsCatalog.READ_ONLY,
+            },
+            async (args) => this.validator.validate(args),
         );
 
         this.registrar.register(

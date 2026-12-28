@@ -20,6 +20,7 @@ const READ_ONLY_TOOLS = [
     "table_profile",
     "data_search",
     "query_plan",
+    "batch_validate",
     "procedure_exec",
     "server_info",
     "database_health",

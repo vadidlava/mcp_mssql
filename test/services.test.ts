@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { AppContext } from "../src/core/context";
 import type { ServiceDependencies } from "../src/core/dependencies";
@@ -6,7 +6,8 @@ import { CatalogService } from "../src/features/catalog/service";
 import { ConnectionsService } from "../src/features/connections/service";
 import { DataService } from "../src/features/data/service";
 import { ProcedureService } from "../src/features/data/procedure";
-import { AppError } from "../src/core/errors";
+import { AppError, ErrorMapper } from "../src/core/errors";
+import { RowStream } from "../src/core/stream";
 import { DiagnosticsService } from "../src/features/diagnostics/service";
 import {
     ExportJobManager,
@@ -118,6 +119,10 @@ describe("feature services own their logic", () => {
         readRows.mockReset();
     });
 
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     it("ConnectionsService lists configured aliases", () => {
         const result = new ConnectionsService(
             makeContext(),
@@ -216,6 +221,53 @@ describe("feature services own their logic", () => {
         ).queryRun({ sql: "SELECT 1 AS a" });
         expect(result.rowCount).toBe(1);
         expect(result.multipleResultSets).toBeUndefined();
+    });
+
+    it("DataService.queryRun reports duplicated column names", async () => {
+        readRows.mockResolvedValue({
+            ...rowsResult([{ id: 2 }], ["id"]),
+            duplicateColumns: ["id"],
+        });
+        const context = makeContext();
+        const serviceDeps = deps();
+        const result = await new DataService(
+            context,
+            serviceDeps,
+            new CatalogService(context, serviceDeps),
+        ).queryRun({ sql: "SELECT 1 AS id, 2 AS id" });
+        expect(result.duplicateColumns).toEqual(["id"]);
+    });
+
+    it("DataService.queryRun keeps duplicated names in the multi-result-set response", async () => {
+        readRows.mockResolvedValue({
+            ...rowsResult([{ id: 1 }], ["id"]),
+            resultSets: [
+                { columns: ["id", "id"], rows: [{ id: 2 }] },
+                { columns: ["id"], rows: [{ id: 3 }] },
+            ],
+            duplicateColumns: ["id"],
+        });
+        const context = makeContext();
+        const serviceDeps = deps();
+        const result = await new DataService(
+            context,
+            serviceDeps,
+            new CatalogService(context, serviceDeps),
+        ).queryRun({ sql: "SELECT 1 AS id" });
+        expect(result.multipleResultSets).toBe(true);
+        expect(result.duplicateColumns).toEqual(["id"]);
+    });
+
+    it("DataService.queryRun omits duplicateColumns when no name repeats", async () => {
+        readRows.mockResolvedValue(rowsResult([{ id: 1 }], ["id"]));
+        const context = makeContext();
+        const serviceDeps = deps();
+        const result = await new DataService(
+            context,
+            serviceDeps,
+            new CatalogService(context, serviceDeps),
+        ).queryRun({ sql: "SELECT 1 AS id" });
+        expect("duplicateColumns" in result).toBe(false);
     });
 
     it("DataService.queryRun accepts a read-only OPENQUERY query", async () => {
@@ -490,6 +542,62 @@ describe("feature services own their logic", () => {
         expect(readRows).not.toHaveBeenCalled();
     });
 
+    it("WriteService.executeSql rejects dryRun with transaction:false", async () => {
+        await expect(
+            new WriteService(makeContext("full"), deps()).executeSql({
+                sql: "UPDATE dbo.T SET a = 1",
+                confirm: true,
+                dryRun: true,
+                transaction: false,
+            }),
+        ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+    });
+
+    it("WriteService.executeSql requires the unmanaged opt-in for transaction:false writes", async () => {
+        await expect(
+            new WriteService(makeContext("full"), deps()).executeSql({
+                sql: "UPDATE dbo.T SET a = 1",
+                confirm: true,
+                transaction: false,
+            }),
+        ).rejects.toMatchObject({ code: "PERMISSION_DENIED" });
+    });
+
+    it("WriteService.executeSql reports duplicated column names", async () => {
+        const context = makeContext("full");
+        context.registry.acquire = vi.fn().mockResolvedValue({
+            alias: "default",
+            database: "Demo",
+            pool: {},
+        });
+        vi.spyOn(RowStream, "collectRows").mockResolvedValue({
+            ...rowsResult([{ value: [1, 2] }], ["value"]),
+            duplicateColumns: ["value"],
+        });
+        const result = await new WriteService(context, deps()).executeSql({
+            sql: "SELECT 1 AS value",
+            transaction: false,
+        });
+        expect(result).toMatchObject({ duplicateColumns: ["value"] });
+    });
+
+    it("WriteService.executeSql omits duplicateColumns when no name repeats", async () => {
+        const context = makeContext("full");
+        context.registry.acquire = vi.fn().mockResolvedValue({
+            alias: "default",
+            database: "Demo",
+            pool: {},
+        });
+        vi.spyOn(RowStream, "collectRows").mockResolvedValue(
+            rowsResult([{ value: 1 }], ["value"]),
+        );
+        const result = await new WriteService(context, deps()).executeSql({
+            sql: "SELECT 1 AS value",
+            transaction: false,
+        });
+        expect(result).not.toHaveProperty("duplicateColumns");
+    });
+
     it("ProcedureService denies xp_ procedures before checking the database name", async () => {
         const service = new ProcedureService(makeContext(), deps());
         await expect(
@@ -531,6 +639,58 @@ describe("feature services own their logic", () => {
             service.execute({ procedure: "master.dbo.xp_cmdshell" }),
         ).rejects.toMatchObject({
             code: "PERMISSION_DENIED",
+        });
+    });
+});
+
+describe("ErrorMapper.sqlErrorDetails", () => {
+    it("returns the structured fields of a SQL Server error", () => {
+        expect(
+            ErrorMapper.sqlErrorDetails({
+                number: 208,
+                lineNumber: 3,
+                class: 16,
+                state: 1,
+                message: "Invalid object name 'dbo.missing'.",
+            }),
+        ).toEqual({
+            number: 208,
+            message: "Invalid object name 'dbo.missing'.",
+            line: 3,
+            severity: 16,
+            state: 1,
+        });
+    });
+
+    it("unwraps the driver originalError info and omits missing fields", () => {
+        expect(
+            ErrorMapper.sqlErrorDetails({
+                originalError: {
+                    info: {
+                        number: 102,
+                        lineNumber: 5,
+                        class: 15,
+                        state: 1,
+                        message: "Incorrect syntax near 'FROM'.",
+                    },
+                },
+            }),
+        ).toEqual({
+            number: 102,
+            message: "Incorrect syntax near 'FROM'.",
+            line: 5,
+            severity: 15,
+            state: 1,
+        });
+    });
+
+    it("falls back to a generic message when no message is present", () => {
+        expect(ErrorMapper.sqlErrorDetails(null)).toEqual({
+            message: "SQL Server returned an error.",
+        });
+        expect(ErrorMapper.sqlErrorDetails({ number: 50000 })).toEqual({
+            number: 50000,
+            message: "SQL Server returned an error.",
         });
     });
 });

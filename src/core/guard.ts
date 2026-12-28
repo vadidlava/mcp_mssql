@@ -17,6 +17,19 @@ export interface SqlClassification {
     hasPhysicalDelete: boolean;
     hasTransactionControl: boolean;
     hasExec: boolean;
+    /**
+     * Some statement runs a batch the guard cannot read: `EXEC(<expression>)`,
+     * `EXEC @variable` or the delimited variable `EXEC [@variable]`, with or
+     * without a space, and an `EXEC` whose target is a never-callable procedure
+     * (`EXEC sp_executesql @s`, `EXEC xp_cmdshell ...`). The guard sees the `EXEC`
+     * token but not the string the statement will run, so the form alone turns
+     * this on (fail closed, like every other opaque construct). A literal
+     * qualified name (`EXEC dbo.usp_example`) keeps its identity visible and
+     * stays out. A delimited literal name (`EXEC [usp_example]`) is
+     * indistinguishable from a delimited variable after `sanitize`, so it fires
+     * too — an accepted false positive.
+     */
+    hasDynamicExec: boolean;
     hasNoCount: boolean;
     destructive: boolean;
     nonTransactional: boolean;
@@ -61,6 +74,31 @@ const OTHER_WRITE = new Set([
     "PRINT",
     "RAISERROR",
     "THROW",
+]);
+
+/**
+ * Procedures that are never callable: the dynamic SQL entry points, the metadata
+ * cursors that run a statement once per database or table, and the OLE Automation
+ * and shell helpers that reach the operating system. An `EXEC` whose target is one
+ * of them reads as opaque: the batch it will run cannot be inspected, so it drives
+ * `hasDynamicExec`.
+ */
+export const NEVER_CALLABLE_PROCEDURES = new Set([
+    "sp_execute",
+    "sp_execute_external_script",
+    "sp_executesql",
+    "sp_msforeachdb",
+    "sp_msforeachtable",
+    "sp_oacreate",
+    "sp_oadestroy",
+    "sp_oagetproperty",
+    "sp_oamethod",
+    "sp_oasetproperty",
+    "sp_prepare",
+    "sp_prepexec",
+    "sp_prepexecrpc",
+    "sp_unprepare",
+    "xp_cmdshell",
 ]);
 
 type VariableStatement = "declare" | "set" | "insert-into-variable";
@@ -151,6 +189,14 @@ export class SqlGuard {
         const hasExec = tokens.some(
             (token) => token === "EXEC" || token === "EXECUTE",
         );
+        // Same lexical discipline as hasExec above: one scan over the sanitized
+        // text, where comments, literals and quoted identifiers are already gone.
+        // It fires on the form (`EXEC` next to `(`, `@` or a delimited identifier
+        // such as `[@sql]`) and on a never-callable target (`EXEC sp_executesql`),
+        // never on the string contents, so the split `EXEC('DE' + 'LETE ...')` and
+        // the invisible `EXEC @sql` both count, while the string `'EXEC(@x)'` in a
+        // SELECT does not.
+        const hasDynamicExec = SqlGuard.hasDynamicExecForm(sanitized);
         const hasNoCount = /\bSET\s+NOCOUNT\b/i.test(sanitized);
 
         return {
@@ -165,6 +211,7 @@ export class SqlGuard {
             hasPhysicalDelete,
             hasTransactionControl,
             hasExec,
+            hasDynamicExec,
             hasNoCount,
             destructive: statements.some((statement) => statement.destructive),
             nonTransactional: statements.some(
@@ -195,6 +242,58 @@ export class SqlGuard {
 
     static assertWritable(sql: string): SqlClassification {
         return SqlGuard.classify(sql);
+    }
+
+    /**
+     * A tool that enables SET NOEXEC or SET PARSEONLY before sending the batch
+     * must not let the script turn it off. Comments and literals are ignored,
+     * like every other guard decision.
+     */
+    static assertNoCompileOverride(
+        sql: string,
+        hint = "The tool controls compilation itself; a script cannot change that setting.",
+    ): void {
+        if (/\bSET\s+(?:NOEXEC|PARSEONLY)\b/i.test(SqlGuard.sanitize(sql))) {
+            throw new AppError(
+                "VALIDATION_ERROR",
+                "SET NOEXEC and SET PARSEONLY are not allowed here.",
+                { hint },
+            );
+        }
+    }
+
+    /**
+     * True for a procedure name the guard never treats as a visible target: an
+     * exact entry of the never-callable denylist or the `xp_*` prefix.
+     */
+    static isNeverCallable(name: string): boolean {
+        const lower = name.toLowerCase();
+        return NEVER_CALLABLE_PROCEDURES.has(lower) || lower.startsWith("xp_");
+    }
+
+    /**
+     * A dynamic `EXEC` runs a batch the guard cannot read, so the flag fires on
+     * the form, fail closed, never on the string contents. The scan runs over the
+     * sanitized text, where comments and literals are gone and a delimited
+     * identifier `[...]` or `"..."` is `__IDENT__`: that covers `EXEC(<expression>)`,
+     * `EXEC @variable` and the delimited variable `EXEC [@variable]` with the same
+     * view the rest of the guard uses. A delimited literal name (`EXEC [usp_example]`)
+     * is indistinguishable from the variable at this layer, so it fires too — an
+     * accepted false positive. An `EXEC` whose target is a never-callable procedure
+     * (`EXEC sp_executesql @s`, `EXEC xp_cmdshell ...`) is opaque the same way: the
+     * target is visible but the batch it will run is not. The scan of that target
+     * also tolerates whitespace around the dot of a qualified name (`EXEC dbo .
+     * sp_executesql @s` fires exactly like the compact spelling), so spacing cannot
+     * hide the denylist entry from the flag.
+     */
+    private static hasDynamicExecForm(sanitized: string): boolean {
+        if (/\bEXEC(?:UTE)?\s*(?:\(|@|__IDENT__)/i.test(sanitized)) return true;
+        for (const match of sanitized.matchAll(
+            /\bEXEC(?:UTE)?\s+((?:[A-Za-z_][A-Za-z0-9_]*\s*\.\s*)*)?([A-Za-z_][A-Za-z0-9_]*)/gi,
+        )) {
+            if (SqlGuard.isNeverCallable(match[2]!)) return true;
+        }
+        return false;
     }
 
     private static writeWords(text: string): string[] {

@@ -110,10 +110,16 @@ Two independent gates:
 | --- | --- | --- |
 | `MSSQL_ACCESS` (per alias: `MSSQL_CONN_<ALIAS>_ACCESS`) | `readonly` | `readwrite` is required for any write on that connection |
 | `MSSQL_MCP_PROFILE` | derived | `readonly` hides `execute_sql`; `full` registers it. Derived as `full` only when explicit or when some connection is `readwrite` |
+| `MSSQL_REQUIRE_DESTRUCTIVE_APPROVAL` | `true` | Global; `false` skips the `execute_sql` human approval for destructive statements and dynamic `EXEC` (the response reports `destructiveApproval: "disabled"`; `confirm:true` is still required) |
+| `MSSQL_ALLOW_UNMANAGED_BATCH` (per alias: `MSSQL_CONN_<ALIAS>_ALLOW_UNMANAGED_BATCH`) | `false` | Per connection opt-in: allow `execute_sql` with `transaction:false` for writing batches; no inheritance from the simple block |
 
-Writes also need `confirm:true` on the call. `dryRun:true` runs in a transaction that is rolled
-back, and `maxAffectedRows` rolls back when the affected count is too high. `MSSQL_MCP_MAX_AFFECTED_ROWS`
-is a hard ceiling: a call may lower it, never raise it.
+Writes also need `confirm:true` on the call; `DELETE`, `TRUNCATE`, `DROP` and a dynamic `EXEC`
+(`EXEC(<expression>)` or `EXEC @variable`) also require human approval through MCP elicitation,
+unless `MSSQL_REQUIRE_DESTRUCTIVE_APPROVAL=false`. `dryRun:true` runs in a transaction that is rolled
+back, and `maxAffectedRows` rolls back when the affected count is too high.
+`MSSQL_MCP_MAX_AFFECTED_ROWS` is a hard ceiling: a call may lower it, never raise it.
+`transaction:false` runs a batch without the managed transaction and needs the connection's
+`MSSQL_ALLOW_UNMANAGED_BATCH` opt-in; it has no rollback and no row ceiling.
 
 ### 3.4 Timeouts and limits
 
@@ -200,7 +206,7 @@ a repository-relative command:
 
 | Check | How |
 | --- | --- |
-| The client sees the server | The harness server list shows `mssql` (for example `claude mcp list`), and the process starts without `CONFIG_ERROR`; an absent entry means the root key of §4 is wrong |
+| The client sees the server | The harness server list shows `mssql` (for example `claude mcp list`) and 27 tools in the `readonly` profile (28 with `full`, which adds `execute_sql`), and the process starts without `CONFIG_ERROR`; an absent entry means the root key of §4 is wrong |
 | The server answers | `connections_test` in the client: version, database, login, TLS |
 | Config is what you think | `connections_list`: aliases, hosts, access and configured TLS (never passwords) |
 | The build matches the live process | `npm run qa:live` prints `distLastWrite`; a newer `dist/index.js` than the running PIDs means the tools are stale |
@@ -217,12 +223,12 @@ reload the client after adding or changing the server entry.
 ```shell
 npm run build
 npm pack
-npm install -g ./vadidlava-mssql-mcp-0.1.5.tgz
+npm install -g ./vadidlava-mssql-mcp-0.1.9.tgz
 npm ls -g @vadidlava/mssql-mcp   # confirms the package is installed
 ```
 
 `npm pack` names the tarball `<scope>-<name>-<version>.tgz`, so a scoped package produces
-`vadidlava-mssql-mcp-0.1.5.tgz` for version 0.1.5. To install from the checkout itself instead, use
+`vadidlava-mssql-mcp-0.1.9.tgz` for version 0.1.9. To install from the checkout itself instead, use
 `npm install -g .`.
 
 Then clients use `"command": ["mssql-mcp"]` (or the client's `command`/`args` split) and need no
@@ -245,6 +251,7 @@ toolchain, so those prerequisites apply wherever it is used.
 | `ELOGIN` / login failed | Credentials, database access, SQL authentication enabled on the server |
 | TLS or certificate error | `MSSQL_TRUST_SERVER_CERTIFICATE=true` on an isolated lab, or a valid certificate |
 | `EXECUTE_SQL` missing | Profile is `readonly` or no connection has `readwrite` access |
+| Destructive write fails with `PERMISSION_DENIED` | The client does not declare form elicitation, the user declined, or `confirm:true` is missing; set `MSSQL_REQUIRE_DESTRUCTIVE_APPROVAL=false` only if skipping human approval is accepted |
 | Tools behave like an old version | `npm run build` was run without restarting the client process |
 | Export path not writable | Set `MSSQL_MCP_EXPORT_DIR` to a writable directory |
 | Response truncated | Raise `MSSQL_MCP_MAX_RESPONSE_CHARS`, narrow the query, or use `export_start` |

@@ -6,6 +6,54 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.9] - 2026-12-28
+
+This release reconciles the published 0.1.8 line with the private 0.2.0 line; the code was
+imported and the public behaviour of 0.1.8 is kept.
+
+### Added
+
+- `batch_validate`: compiles a T-SQL batch with `SET NOEXEC ON` on an isolated connection without
+  executing it. Returns `compiles:true`, or `compiles:false` with a structured server diagnostic
+  (`number`, `line`, `severity`, `state`, `message`) from `ErrorMapper.sqlErrorDetails`; rejects
+  `SET NOEXEC` and `SET PARSEONLY` in the batch. Available in both profiles, `readonly` included.
+- `execute_sql` accepts `transaction:false` to run a batch without an MCP-managed transaction. For a
+  writing batch it requires the per-connection opt-in `MSSQL_ALLOW_UNMANAGED_BATCH` (simple block)
+  or `MSSQL_CONN_<ALIAS>_ALLOW_UNMANAGED_BATCH`; both default to `false` and do not inherit.
+  `dryRun:true` with `transaction:false` is rejected, and a positive `maxAffectedRows` is rejected
+  in unmanaged mode (the response reports `maxAffectedRows:null`).
+- `MSSQL_REQUIRE_DESTRUCTIVE_APPROVAL` (global, default `true`): when `false`, the `execute_sql`
+  destructive-approval gate skips MCP elicitation, marks the response `destructiveApproval:
+  "disabled"` and still requires `confirm:true`.
+- `execute_sql` handles `GO`-separated scripts: each segment is classified on its own, so a later
+  segment cannot hide a write or an opaque call; `GO;` and `GO n` with `n` other than 1 are
+  rejected. Responses of `query_run`, `procedure_exec` and `execute_sql` report `duplicateColumns`
+  when a result set repeats a column name and the driver merges its values into an array.
+
+### Fixed
+
+- `execute_sql` can run batches that manage their own transaction (`EXEC`, `BEGIN TRAN`/`COMMIT`,
+  `SET NOCOUNT`) through the per-connection `transaction:false` opt-in (`fix_012`).
+- `batch_validate` compiles a batch and returns the first server diagnostic without executing it
+  (`fix_013`).
+- `SET NOEXEC` and `SET PARSEONLY` in a batch are rejected with `VALIDATION_ERROR` before
+  connecting, in `batch_validate` and `execute_sql`, so a pooled session cannot be left in
+  compile-only mode (`fix_014`).
+- A client without `elicitation.form` receives an explicit `PERMISSION_DENIED` naming the missing
+  capability, and `dryRun:true` no longer requests approval for visible destructive statements (an
+  opaque procedure call or a dynamic `EXEC` still asks) (`fix_015`).
+- `execute_sql` and `procedure_exec` verify the transaction identity (`CURRENT_TRANSACTION_ID()`,
+  `@@TRANCOUNT`, `XACT_STATE()`) before claiming `rolledBack:true` (`fix_016`).
+- A dynamic `EXEC` (`EXEC(<expression>)` or `EXEC @variable`) requires human approval even with
+  `transaction:false` (`fix_017`).
+
+### Changed
+
+- Public 0.1.8 behaviour is kept: read-only `OPENQUERY` in `query_run`/`query_plan`, the
+  `procedure_exec` allow-list (`MSSQL_MCP_ALLOWED_PROCEDURES`/`MSSQL_MCP_ALLOW_ALL_PROCEDURES`),
+  `data_search` and `export_cancel`. `batch_validate` is available in both profiles, `readonly`
+  included, so the server exposes 27 tools in the `readonly` profile and 28 in `full`.
+
 ## [0.1.8] - 2026-12-27
 
 ### Fixed

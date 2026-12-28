@@ -225,6 +225,120 @@ describe("SQL guard", () => {
         ).toBe(false);
     });
 
+    it("marks a dynamic EXEC whose body the guard cannot read", () => {
+        // The guard sees the EXEC token but not the batch the statement will run:
+        // the flag fires on the form (`EXEC` next to `(` or `@`), fail closed,
+        // never on the string contents.
+        expect(
+            SqlGuard.classify("EXEC('DE' + 'LETE FROM dbo.T')").hasDynamicExec,
+        ).toBe(true);
+        expect(
+            SqlGuard.classify("EXEC ('DE' + 'LETE FROM dbo.T')").hasDynamicExec,
+        ).toBe(true);
+        expect(SqlGuard.classify("EXECUTE('SELECT 1')").hasDynamicExec).toBe(
+            true,
+        );
+        expect(SqlGuard.classify("EXEC @sql").hasDynamicExec).toBe(true);
+        expect(
+            SqlGuard.classify("EXECUTE @procvar = 'dbo.usp_example'")
+                .hasDynamicExec,
+        ).toBe(true);
+    });
+
+    it("keeps a known target or a plain read out of hasDynamicExec", () => {
+        // A literal qualified name keeps its identity visible even though the body
+        // stays opaque.
+        expect(SqlGuard.classify("EXEC dbo.usp_example").hasDynamicExec).toBe(
+            false,
+        );
+        expect(
+            SqlGuard.classify("EXEC dbo.usp_example @p = 1").hasDynamicExec,
+        ).toBe(false);
+        expect(SqlGuard.classify("SELECT 1").hasDynamicExec).toBe(false);
+        // Comments, strings and quoted identifiers are erased before the scan.
+        expect(
+            SqlGuard.classify("SELECT 'EXEC(@x)' AS note").hasDynamicExec,
+        ).toBe(false);
+        expect(
+            SqlGuard.classify("SELECT 1 /* EXEC('x') */").hasDynamicExec,
+        ).toBe(false);
+        expect(
+            SqlGuard.classify("SELECT [EXEC(] FROM dbo.T").hasDynamicExec,
+        ).toBe(false);
+    });
+
+    it("marks a delimited variable and a never-callable target", () => {
+        // The delimited variable `[@sql]` reads as `__IDENT__` after sanitize, so
+        // the form fires; `sp_executesql` is a never-callable procedure whose batch
+        // the guard cannot read.
+        expect(SqlGuard.classify("EXEC [@sql]").hasDynamicExec).toBe(true);
+        expect(SqlGuard.classify("EXEC sp_executesql @s").hasDynamicExec).toBe(
+            true,
+        );
+        // A delimited literal name is indistinguishable from the delimited variable
+        // after sanitize: it fires too — an accepted false positive.
+        expect(
+            SqlGuard.classify("EXEC [dbo].[usp_example]").hasDynamicExec,
+        ).toBe(true);
+        // The unqualified literal name keeps its identity visible.
+        expect(SqlGuard.classify("EXEC dbo.usp_example").hasDynamicExec).toBe(
+            false,
+        );
+    });
+
+    it("sees a never-callable target with spaces around the dot", () => {
+        // Whitespace around the dot of a qualified name cannot hide the denylist
+        // entry from the flag, and a benign literal with the same spacing keeps its
+        // identity visible.
+        expect(
+            SqlGuard.classify("EXEC dbo . sp_executesql @s").hasDynamicExec,
+        ).toBe(true);
+        expect(SqlGuard.classify("EXEC dbo . usp_example").hasDynamicExec).toBe(
+            false,
+        );
+    });
+
+    it.each([
+        "SET NOEXEC ON",
+        "SET NOEXEC OFF",
+        "SET PARSEONLY ON",
+        "SET PARSEONLY OFF",
+        "set noexec off",
+    ])("rejects a compile-setting override: %s", (sql) => {
+        let caught: unknown;
+        try {
+            SqlGuard.assertNoCompileOverride(sql);
+        } catch (error) {
+            caught = error;
+        }
+        expect(caught).toBeInstanceOf(AppError);
+        const appError = caught as AppError;
+        expect(appError.code).toBe("VALIDATION_ERROR");
+        expect(appError.message).toMatch(/NOEXEC/);
+        expect(appError.hint).toBe(
+            "The tool controls compilation itself; a script cannot change that setting.",
+        );
+    });
+
+    it("passes a custom hint to the compile override error", () => {
+        try {
+            SqlGuard.assertNoCompileOverride(
+                "SET NOEXEC OFF; SELECT 1",
+                "Use batch_validate.",
+            );
+            expect.unreachable("SET NOEXEC must be rejected");
+        } catch (error) {
+            expect(error).toBeInstanceOf(AppError);
+            expect((error as AppError).hint).toBe("Use batch_validate.");
+        }
+    });
+
+    it("ignores a compile setting inside a comment or string", () => {
+        const script = "-- SET NOEXEC OFF\nSELECT 'SET PARSEONLY ON' AS note";
+        SqlGuard.assertNoCompileOverride(script);
+        SqlGuard.assertNoCompileOverride("/* SET PARSEONLY ON */ SELECT 1");
+    });
+
     it("names no unavailable tool in the rejection hint", () => {
         try {
             SqlGuard.assertReadOnly("UPDATE dbo.T SET a = 1", {
