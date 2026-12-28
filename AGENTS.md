@@ -86,8 +86,8 @@ y cierre.
   359/359 pruebas.
 - `npm run format:check` termina en 0; la indentación es de 4 espacios, fijada por la
   clave `prettier` del manifiesto.
-- La versión `0.2.0` está en preparación en `develop`: `package.json`, `package-lock.json`,
-  `server.json` y `CHANGELOG.md` llevan `0.2.0`; aún sin etiqueta ni publicación en npm.
+- La versión `0.1.9` está en preparación en `develop`: `package.json`, `package-lock.json`,
+  `server.json` y `CHANGELOG.md` llevan `0.1.9`; aún sin etiqueta ni publicación en npm.
 - `@vadidlava/mssql-mcp@0.1.6` se publicó en npm mediante GitHub Actions con OIDC el 2026-12-17
   (UTC). La etiqueta `v0.1.6` y el `gitHead` de npm apuntan al commit `b06eb1d` de `main`.
   Se instala con

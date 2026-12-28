@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-28
+## [0.1.9] - 2026-12-28
 
 This release reconciles the published 0.1.8 line with the private 0.2.0 line; the code was
 imported and the public behaviour of 0.1.8 is kept.

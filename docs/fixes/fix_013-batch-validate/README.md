@@ -3,7 +3,7 @@
 > **fix_013** · Issue original: — · **Prioridad:** P3 (diagnóstico, sin riesgo de escritura) · **Proyecto:** `<repo>`
 > **Estado:** resuelto · Reportado 2026-12-28 · Corregido 2026-12-28 · Verificado — · Release —
 > **Verificación:** suite unitaria de la reconciliación en verde; verificación en vivo no realizada.
-> **Reportado por:** reconciliación 0.2.0; origen en la línea privada `../mcp-mssql`, `fix_012`.
+> **Reportado por:** reconciliación 0.1.9; origen en la línea privada `../mcp-mssql`, `fix_012`.
 
 ---
 
