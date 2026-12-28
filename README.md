@@ -32,8 +32,8 @@ and supply the password locally. The examples start with read-only access and TL
 
 ### 3. Verify the connection
 
-Restart the client and open its MCP tools view. The server exposes **26 tools** with the default
-`readonly` profile and **27** with the `full` profile.
+Restart the client and open its MCP tools view. The server exposes **27 tools** with the default
+`readonly` profile and **28** with the `full` profile.
 
 - Run `connections_list` to check the configured aliases without opening a SQL connection.
 - Run `connections_test` to connect and see the SQL Server version, database, login and configured
@@ -240,6 +240,7 @@ Gemini CLI reads `mcpServers` from its `settings.json` file.
 | --- | --- |
 | Browse schemas, tables, views, procedures, definitions and dependencies | `schemas_list`, `objects_list`, `object_dependencies` |
 | Run parameterized reads with row, cell and response limits | `query_run`, `table_sample` |
+| Compile a batch without executing it and read SQL Server diagnostics | `batch_validate` |
 | Inspect database health, waits, expensive queries, logins and permissions | `database_health`, `performance_report`, `security_audit` |
 | Start, poll or cancel asynchronous CSV or JSONL exports | `export_start`, `export_status`, `export_cancel` |
 | Run allow-listed procedures or enable controlled writes | `procedure_exec`, `execute_sql` |
@@ -265,6 +266,8 @@ MSSQL_ENCRYPT=true
 | `MSSQL_DATABASE` | — | Default database. |
 | `MSSQL_USER` / `MSSQL_PASSWORD` | — | SQL authentication credentials. |
 | `MSSQL_ACCESS` | `readonly` | Switch to `readwrite` to allow writes when the other safeguards are met. |
+| `MSSQL_REQUIRE_DESTRUCTIVE_APPROVAL` | `true` | Set to `false` to skip MCP elicitation for destructive statements and dynamic `EXEC` in `execute_sql`; `confirm:true` is still required and the response reports `destructiveApproval: "disabled"`. |
+| `MSSQL_ALLOW_UNMANAGED_BATCH` | `false` | Per connection: allow `execute_sql` with `transaction:false` for writing batches. Named connections use `MSSQL_CONN_<ALIAS>_ALLOW_UNMANAGED_BATCH`; it does not inherit from the simple block. |
 | `MSSQL_ENCRYPT` | `true` | Encrypt the SQL connection. |
 
 `MSSQL_PORT` defaults to `1433`. Named instances, Windows authentication, several connections and
@@ -277,27 +280,40 @@ every limit are documented in the
 | --- | --- |
 | Connections | `connections_list`, `connections_test`, `databases_list` |
 | Catalog and schema | `schemas_list`, `objects_list`, `objects_search`, `object_describe`, `object_definition`, `object_dependencies`, `object_diff`, `columns_find`, `parameters_find` |
-| Data (read-only) | `query_run`, `procedure_exec`, `table_sample`, `table_profile`, `data_search`, `query_plan` |
+| Data (read-only) | `query_run`, `procedure_exec`, `table_sample`, `table_profile`, `data_search`, `query_plan`, `batch_validate` |
 | Writes | `execute_sql` |
 | Diagnostics and security | `server_info`, `database_health`, `activity_snapshot`, `performance_report`, `security_audit` |
 | Exports | `export_start`, `export_status`, `export_cancel` |
 
-`query_run` and `query_plan` reject DML, DDL and `EXEC`. See the [user guide](https://github.com/vadidlava/mcp_mssql/blob/main/docs/README.md) for tool inputs and examples.
+`query_run` and `query_plan` reject DML, DDL and `EXEC`. `batch_validate` compiles any batch with
+`SET NOEXEC ON` on an isolated connection without executing it and returns `compiles:true` or the
+first server diagnostic; it is not a dry run. When a result set repeats a column name, responses
+report `duplicateColumns`. See the [user guide](https://github.com/vadidlava/mcp_mssql/blob/main/docs/README.md) for tool inputs and examples.
 
 ## Security defaults
 
 - **Read-only by default.** `MSSQL_ACCESS` defaults to `readonly`, and `MSSQL_MCP_PROFILE=readonly`
   hides `execute_sql`.
 - **Writes need three things.** A `readwrite` connection, the `full` profile and `confirm:true` on
-  the call. `DELETE`, `TRUNCATE`, `DROP` and similar statements also require explicit human approval
-  through MCP elicitation. The server denies the call if the client cannot ask for approval.
+  the call. `DELETE`, `TRUNCATE`, `DROP` and similar statements, and a dynamic `EXEC`
+  (`EXEC(<expression>)` or `EXEC @variable`), also require explicit human approval through MCP
+  elicitation. The server denies the call if the client cannot ask for approval. Setting
+  `MSSQL_REQUIRE_DESTRUCTIVE_APPROVAL=false` skips that approval and marks the response
+  `destructiveApproval: "disabled"`; `confirm:true` is still required.
+- **Unmanaged transactions are opt-in.** `execute_sql` wraps DML and `EXEC` in a managed
+  transaction that can roll back. `transaction:false` runs a batch exactly as sent, without
+  rollback or affected-row ceiling, and requires `MSSQL_ALLOW_UNMANAGED_BATCH` (or
+  `MSSQL_CONN_<ALIAS>_ALLOW_UNMANAGED_BATCH`) on the connection. `COMMIT`, `ROLLBACK`, `EXEC` and
+  `SET NOCOUNT` are rejected in a managed transaction.
 - **Rows and responses are bounded.** Defaults are `MSSQL_MCP_MAX_ROWS=500` rows per response,
   `MSSQL_MCP_MAX_RESPONSE_CHARS=50000` serialized characters and `MSSQL_MCP_MAX_CELL_CHARS=8000` per
   string cell. `MSSQL_MCP_MAX_AFFECTED_ROWS=1000` caps DML.
-- **Procedures use an isolated connection with rollback.** `procedure_exec` requires an allow-list
-  entry and blocks `xp_*` and the dynamic-SQL entry points (`sp_executesql`, `sp_execute`,
-  `sp_prepare`). It runs the procedure body as written. If the procedure commits or otherwise ends
-  its transaction, the call returns an error and rollback is no longer guaranteed.
+- **Procedures are allow-listed with rollback.** `procedure_exec` runs only procedures matched by
+  `MSSQL_MCP_ALLOWED_PROCEDURES` (system procedures by default), or any procedure when
+  `MSSQL_MCP_ALLOW_ALL_PROCEDURES=true`, and blocks `xp_*` and the dynamic-SQL entry points
+  (`sp_executesql`, `sp_execute`, `sp_prepare`). Procedures whose definition may delete data or
+  objects require human approval. It runs on an isolated connection in a transaction that is rolled
+  back; a procedure that commits or otherwise ends its transaction is rejected.
 - **SQL Server permissions remain in force.** Use a least-privilege SQL login. The server never
   returns passwords.
 

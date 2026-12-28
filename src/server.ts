@@ -10,6 +10,7 @@ import { ConnectionsToolFactory } from "./features/connections/tools.js";
 import { ProcedureService } from "./features/data/procedure.js";
 import { DataService } from "./features/data/service.js";
 import { DataToolFactory } from "./features/data/tools.js";
+import { BatchValidator } from "./features/data/validator.js";
 import { DiagnosticsService } from "./features/diagnostics/service.js";
 import { DiagnosticsToolFactory } from "./features/diagnostics/tools.js";
 import { ExportJobManager } from "./features/export/jobs.js";
@@ -22,7 +23,7 @@ import { WriteToolFactory } from "./features/write/tools.js";
 import { ToolRegistrar } from "./mcp/registrar.js";
 
 const SERVER_INSTRUCTIONS =
-    "SQL Server MCP. Start with connections_list. Inspect schemas and objects before writing SQL. query_run is read-only and accepts SELECT/WITH plus DECLARE/SET of variables and table variables (SSMS GO separators are stripped). procedure_exec calls allowlisted procedures in a transaction that is rolled back; procedures that commit are rejected. execute_sql runs DML/DDL only with confirm:true and is hidden in readonly profile. Use params, not string concatenation. For large results use export_start then export_status; export_cancel stops a job. Pass connection only when multiple aliases exist. Never echo credentials.";
+    "SQL Server MCP. Start with connections_list. Inspect schemas and objects before writing SQL. query_run is read-only and accepts SELECT/WITH plus DECLARE/SET of variables and table variables (SSMS GO separators are stripped). batch_validate compiles a batch with SET NOEXEC ON without executing it. procedure_exec calls allowlisted procedures in a transaction that is rolled back; procedures that commit are rejected. execute_sql runs DML/DDL only with confirm:true and is hidden in readonly profile. Use params, not string concatenation. For large results use export_start then export_status; export_cancel stops a job. Pass connection only when multiple aliases exist. Never echo credentials.";
 
 export interface McpServerBundle {
     server: McpServer;
@@ -47,6 +48,7 @@ export class McpServerFactory {
         const catalog = new CatalogService(context, deps);
         const data = new DataService(context, deps, catalog);
         const procedure = new ProcedureService(context, deps);
+        const validator = new BatchValidator(context);
         const diagnostics = new DiagnosticsService(context, deps);
         const security = new SecurityService(context, deps);
         const write = new WriteService(context, deps);
@@ -55,7 +57,9 @@ export class McpServerFactory {
 
         new ConnectionsToolFactory(registrar, connections).register(server);
         new CatalogToolFactory(registrar, catalog).register(server);
-        new DataToolFactory(registrar, data, procedure).register(server);
+        new DataToolFactory(registrar, data, procedure, validator).register(
+            server,
+        );
         new WriteToolFactory(registrar, write).register(server);
         new DiagnosticsToolFactory(registrar, diagnostics).register(server);
         new SecurityToolFactory(registrar, security).register(server);

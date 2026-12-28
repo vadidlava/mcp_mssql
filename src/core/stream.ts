@@ -33,6 +33,15 @@ export interface QuerySummary {
     cellsTruncated: number;
     messages: string[];
     elapsedMs: number;
+    /**
+     * Column names whose values the driver delivered merged into a single array,
+     * which is what it does when one result set repeats a name exactly:
+     * `SELECT 1 AS a, 2 AS a` arrives as `{ a: [1, 2] }`. Exact names,
+     * deduplicated, accumulated across sets in first-seen order. Names that
+     * differ only in case keep their own keys and are not listed, because no
+     * value is lost. Absent when no value arrived merged.
+     */
+    duplicateColumns?: string[];
 }
 
 export type RequestSource = sql.ConnectionPool | sql.Transaction;
@@ -119,6 +128,35 @@ export class RowStream {
         return [];
     }
 
+    /**
+     * Column names whose raw row value is an `Array`, which is the measured
+     * trace of a lost column: the driver's row builder merges columns that share
+     * the same name exactly into one array (`node_modules/mssql/lib/tedious/request.js:694-710`),
+     * while its recordset metadata is already keyed by name and keeps one entry
+     * per name (`:122-161`), so the metadata cannot report the loss. The driver's
+     * single marker key, `___return___`, is not a column and is skipped; a column
+     * whose name merely starts with `___` is a legitimate user column and is
+     * reported. An array row (the driver's `arrayRowMode`, which this server never
+     * enables) yields nothing.
+     *
+     * Measured limit of the ODBC driver (`node_modules/mssql/lib/msnodesqlv8/request.js:818-827`):
+     * it merges only when the previous value is not null (`exi != null`), so a
+     * repeated name whose first value is `NULL` is overwritten with no array and
+     * that loss is not reported. The TDS driver keeps it as `[null, value]`
+     * (`node_modules/mssql/lib/tedious/request.js:700-706`).
+     */
+    static mergedColumnNames(row: unknown): string[] {
+        if (!row || typeof row !== "object" || Array.isArray(row)) return [];
+        const merged: string[] = [];
+        for (const [name, value] of Object.entries(
+            row as Record<string, unknown>,
+        )) {
+            if (name === "___return___") continue;
+            if (Array.isArray(value)) merged.push(name);
+        }
+        return merged;
+    }
+
     static bindParams(request: sql.Request, params?: QueryParams): void {
         if (!params) return;
         for (const [rawName, value] of Object.entries(params)) {
@@ -161,12 +199,48 @@ export class RowStream {
     }
 
     /**
+     * Runs a T-SQL batch through the driver's real batch command (`execSqlBatch`),
+     * not `sp_executesql`: that is what lets a `CREATE VIEW`/`CREATE PROCEDURE`
+     * open its own batch. It binds no parameters, so callers with parameters must
+     * use `collectRows`.
+     */
+    static async collectBatch(
+        source: RequestSource,
+        sqlText: string,
+        options: RequestOptions,
+    ): Promise<QuerySummary> {
+        const request = RowStream.createRequest(source, options.timeoutMs);
+        return RowStream.consume(
+            request,
+            () => request.batch(sqlText),
+            options,
+        );
+    }
+
+    /**
      * Collects rows from an existing request. Public because tests simulate
      * driver errors without a SQL Server connection.
      */
     static async collectRowsFromRequest(
         request: sql.Request,
         sqlText: string,
+        options: RequestOptions,
+    ): Promise<QuerySummary> {
+        return RowStream.consume(
+            request,
+            () => request.query(sqlText),
+            options,
+        );
+    }
+
+    /**
+     * Shared driver loop: rows, result sets, messages, row ceiling, memory
+     * ceiling, hard deadline and cleanup. `run` starts the request (`query` for a
+     * batch, `batch` for a script segment) after every listener is attached.
+     */
+    private static async consume(
+        request: sql.Request,
+        run: () => Promise<unknown>,
         options: RequestOptions,
     ): Promise<QuerySummary> {
         const startedAt = Date.now();
@@ -177,6 +251,8 @@ export class RowStream {
         let currentResultSet: ResultSetSummary | undefined;
         let currentResultSetIndex: number | undefined;
         const messages: string[] = [];
+        const duplicateColumns: string[] = [];
+        const listedDuplicates = new Set<string>();
         let columnsCaptured = false;
         let rowsAffected = 0;
         let truncated = false;
@@ -206,6 +282,14 @@ export class RowStream {
                 currentResultSetIndex !== undefined
             ) {
                 rowSetIndex.set(row, currentResultSetIndex);
+            }
+            // The metadata cannot report a lost column (the driver already keyed it
+            // by name); the merged array in the raw row is the only trace. Exact
+            // names, listed once, in first-seen order.
+            for (const name of RowStream.mergedColumnNames(row)) {
+                if (listedDuplicates.has(name)) continue;
+                listedDuplicates.add(name);
+                duplicateColumns.push(name);
             }
         });
         request.on("rowsaffected", (count: number) => {
@@ -238,7 +322,7 @@ export class RowStream {
         });
 
         readable = request.toReadableStream({ highWaterMark: 64 });
-        const queryPromise = request.query(sqlText);
+        const queryPromise = run();
         const querySettled = queryPromise.then(
             () => undefined,
             () => undefined,
@@ -405,7 +489,7 @@ export class RowStream {
             resultSets.push({ columns: [...columns], rows: [...rows] });
         }
 
-        return {
+        const summary: QuerySummary = {
             rows,
             columns,
             resultSets,
@@ -415,6 +499,9 @@ export class RowStream {
             messages,
             elapsedMs: Date.now() - startedAt,
         };
+        if (duplicateColumns.length > 0)
+            summary.duplicateColumns = duplicateColumns;
+        return summary;
     }
 
     private static delay(ms: number): Promise<void> {

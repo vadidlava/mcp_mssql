@@ -6,7 +6,10 @@ import { ErrorMapper, AppError } from "../../core/errors.js";
 import { Numbers } from "../../core/numbers.js";
 import { SqlText } from "../../core/sql.js";
 import { RowStream } from "../../core/stream.js";
-import { TransactionRunner } from "../../core/transactions.js";
+import {
+    TransactionRunner,
+    type TransactionState,
+} from "../../core/transactions.js";
 import type { ProcedureExecInput } from "./contracts.js";
 
 /**
@@ -30,12 +33,6 @@ const HARD_DENY = new Set([
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_@$#]*$/;
 
-export interface TransactionState {
-    tranCount: number;
-    xactState: number;
-    transactionId: string;
-}
-
 /**
  * Builds `EXEC [schema].[name] @p1 = @p1, @p2 = @p2`. The comma between arguments
  * is not optional: without it SQL Server reports "Incorrect syntax near '@p2'".
@@ -49,53 +46,6 @@ export function buildProcedureCall(
         .map((paramName) => `@${paramName} = @${paramName}`)
         .join(", ");
     return `EXEC ${SqlText.qualify(schema, name)}${args ? ` ${args}` : ""}`;
-}
-
-export function transactionChanged(
-    initial: TransactionState,
-    final: TransactionState,
-): boolean {
-    return (
-        final.transactionId !== initial.transactionId ||
-        final.tranCount !== initial.tranCount ||
-        final.xactState !== initial.xactState ||
-        final.xactState !== 1
-    );
-}
-
-async function readTransactionState(
-    transaction: sql.Transaction,
-    timeoutMs: number,
-): Promise<TransactionState> {
-    let timer: NodeJS.Timeout | undefined;
-    const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(
-            () =>
-                reject(
-                    new AppError(
-                        "TIMEOUT",
-                        "Transaction state check did not complete in time.",
-                    ),
-                ),
-            Math.max(timeoutMs + 3000, 5000),
-        );
-    });
-    try {
-        const result = await Promise.race([
-            RowStream.createRequest(transaction, timeoutMs).query(
-                "SELECT @@TRANCOUNT AS tran_count, XACT_STATE() AS xact_state, CURRENT_TRANSACTION_ID() AS transaction_id",
-            ),
-            timeout,
-        ]);
-        const row = result.recordset?.[0];
-        return {
-            tranCount: Number(row?.tran_count ?? 0),
-            xactState: Number(row?.xact_state ?? -1),
-            transactionId: String(row?.transaction_id ?? ""),
-        };
-    } finally {
-        if (timer) clearTimeout(timer);
-    }
 }
 
 export function splitProcedure(procedure: string): {
@@ -323,9 +273,10 @@ export class ProcedureService {
             beginAttempted = true;
             await TransactionRunner.begin(transaction);
             begun = true;
-            const initialState = await readTransactionState(
+            const initialState = await TransactionRunner.readState(
                 transaction,
                 timeoutMs,
+                this.context.logger,
             );
             const summary = await RowStream.collectRows(
                 transaction,
@@ -347,7 +298,11 @@ export class ProcedureService {
             // @@TRANCOUNT, before claiming that a rollback is safe.
             let finalState: TransactionState;
             try {
-                finalState = await readTransactionState(transaction, timeoutMs);
+                finalState = await TransactionRunner.readState(
+                    transaction,
+                    timeoutMs,
+                    context.logger,
+                );
             } catch (error) {
                 throw new AppError(
                     "QUERY_ERROR",
@@ -358,8 +313,9 @@ export class ProcedureService {
                     },
                 );
             }
-            if (transactionChanged(initialState, finalState)) {
+            if (TransactionRunner.changed(initialState, finalState)) {
                 begun = false;
+                beginAttempted = false;
                 throw new AppError(
                     "QUERY_ERROR",
                     "The procedure changed or ended the MCP-managed transaction; its changes cannot be guaranteed to have been rolled back.",
@@ -395,6 +351,9 @@ export class ProcedureService {
                 rowsAffected: summary.rowsAffected,
                 messages: summary.messages,
                 elapsedMs: summary.elapsedMs,
+                ...(summary.duplicateColumns
+                    ? { duplicateColumns: summary.duplicateColumns }
+                    : {}),
             };
         } catch (error) {
             if (begun || beginAttempted) {

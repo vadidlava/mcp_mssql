@@ -93,7 +93,7 @@ Or install a packed tarball, which is the same package npm publishes:
 
 ```shell
 npm pack
-npm install -g ./vadidlava-mssql-mcp-0.1.2.tgz
+npm install -g ./vadidlava-mssql-mcp-0.2.0.tgz
 ```
 
 Verify the global package is installed with `npm ls -g @vadidlava/mssql-mcp`; the `mssql-mcp` command is then on `PATH` on every platform.
@@ -163,12 +163,16 @@ If `MSSQL_MCP_CONNECTIONS` is set, only listed aliases are loaded. Include `defa
 
 - `MSSQL_ACCESS=readonly` (default) rejects all writes on that connection.
 - `MSSQL_ACCESS=readwrite` allows writes on that connection.
-- `MSSQL_MCP_PROFILE=readonly` hides `execute_sql` from the tool list.
-- `MSSQL_MCP_PROFILE=full` exposes `execute_sql`.
+- `MSSQL_MCP_PROFILE=readonly` hides `execute_sql` from the tool list (27 tools).
+- `MSSQL_MCP_PROFILE=full` exposes `execute_sql` (28 tools, including `batch_validate`).
 
 For backwards compatibility, `MSSQL_COMMAND=execute_sql` implies readwrite when `MSSQL_ACCESS` is not set. Prefer explicit `MSSQL_ACCESS`.
 
-Even with readwrite access, non-read SQL requires `confirm:true`. `dryRun:true` executes in a transaction and rolls it back. `maxAffectedRows` rolls back DML if the affected row count is too high; DML is automatically wrapped in a transaction while that limit is nonzero. The configured `MSSQL_MCP_MAX_AFFECTED_ROWS` is a hard ceiling: a call can lower it but cannot raise it, and `maxAffectedRows:0` is rejected while the ceiling is active. Only `MSSQL_MCP_MAX_AFFECTED_ROWS=0` disables the limit globally. When the MCP manages the transaction, `COMMIT`, `ROLLBACK`, `SAVE TRAN`, `EXEC` and `SET NOCOUNT` are rejected. `GO` is stripped like a client separator.
+Even with readwrite access, non-read SQL requires `confirm:true`. `dryRun:true` executes in a transaction and rolls it back. `maxAffectedRows` rolls back DML if the affected row count is too high; DML is automatically wrapped in a transaction while that limit is nonzero. The configured `MSSQL_MCP_MAX_AFFECTED_ROWS` is a hard ceiling: a call can lower it but cannot raise it, and `maxAffectedRows:0` is rejected while the ceiling is active. Only `MSSQL_MCP_MAX_AFFECTED_ROWS=0` disables the limit globally. When the MCP manages the transaction, `COMMIT`, `ROLLBACK`, `SAVE TRAN`, `EXEC` and `SET NOCOUNT` are rejected.
+
+`transaction:false` is an explicit opt-in per connection: it runs a batch exactly as sent, with no MCP-managed transaction, no rollback and no affected-row ceiling. For a writing batch it requires `MSSQL_ALLOW_UNMANAGED_BATCH=true` on the simple block or `MSSQL_CONN_<ALIAS>_ALLOW_UNMANAGED_BATCH=true` on an alias; a read-only batch may use it without the flag. Both default to `false` and do not inherit from one another. With `transaction:false`, `EXEC`, `BEGIN TRAN`/`COMMIT`/`ROLLBACK`/`SAVE TRAN` and `SET NOCOUNT` are allowed; a positive `maxAffectedRows` is rejected (the response reports `maxAffectedRows:null`) and `dryRun:true` with `transaction:false` is a `VALIDATION_ERROR`.
+
+`GO` is an SSMS client separator and is stripped before sending. `GO;` and `GO n` with `n` other than 1 are rejected. In `execute_sql` each `GO`-separated segment is classified on its own, so a later segment cannot hide a write or an opaque call; the script is still sent as one batch.
 
 ### Timeouts
 
@@ -206,6 +210,8 @@ Passwords may be plaintext in the harness configuration for closed development e
 | `MSSQL_AUTH` | `sql` | `sql` or `windows`. |
 | `MSSQL_ACCESS` | `readonly` | `readonly` or `readwrite`. |
 | `MSSQL_MCP_PROFILE` | derived | `readonly` or `full`. |
+| `MSSQL_REQUIRE_DESTRUCTIVE_APPROVAL` | `true` | Global. When `false`, `execute_sql` skips human approval for destructive statements and dynamic `EXEC`; the response reports `destructiveApproval: "disabled"` and `confirm:true` is still required. |
+| `MSSQL_ALLOW_UNMANAGED_BATCH` | `false` | Per connection: allow `execute_sql` with `transaction:false` for writing batches. Named connections use `MSSQL_CONN_<ALIAS>_ALLOW_UNMANAGED_BATCH`; no inheritance from the simple block. |
 | `MSSQL_ENCRYPT` | `true` | Encrypt the SQL connection. |
 | `MSSQL_TRUST_SERVER_CERTIFICATE` | `false` | Trust a self-signed certificate. |
 | `MSSQL_INSTANCE` | — | Named instance, used instead of a port. |
@@ -274,6 +280,9 @@ Executing a procedure is the operator's decision: `procedure_exec` runs only wha
 | `table_profile` | Row count, nulls, distinct values, min/max and top values for up to 20 scalar columns. |
 | `data_search` | Search an exact value or substring across up to 10 tables. |
 | `query_plan` | Estimated XML plan using `SET SHOWPLAN_XML`; the query is not executed. |
+| `batch_validate` | Compile a batch with `SET NOEXEC ON` on an isolated connection without executing it. Returns `compiles:true`, or `compiles:false` with `error: { number, line, severity, state, message }`. Rejects `SET NOEXEC`/`SET PARSEONLY` in the batch. Not a dry run: runtime errors, missing objects (deferred name resolution), dynamic SQL, permissions and procedure bodies are not evaluated. Available in the readonly and full profiles. |
+
+When a result set repeats a column name exactly, the driver merges those values into a single array and the response lists the names under `duplicateColumns` (`query_run`, `procedure_exec` and `execute_sql`).
 
 `query_run` and `query_plan` reject DML, DDL, `EXEC`, `SELECT INTO`, `OPENROWSET`, `BULK`, `WAITFOR` and other unsafe statements. `query_run` additionally accepts `DECLARE @v`, `SET @v = ...` and `INSERT INTO @v` so read-only scripts with table variables work. The variable mode still rejects `OUTPUT ... INTO`, a second `INTO` clause and `NEXT VALUE FOR`, because those can write to a real table or advance a sequence. This guard is defense in depth; the SQL login's permissions are the real boundary.
 
@@ -287,7 +296,7 @@ Executing a procedure is the operator's decision: `procedure_exec` runs only wha
 
 | Tool | Description |
 | --- | --- |
-| `execute_sql` | DML/DDL with `confirm:true`, optional `dryRun`, explicit `transaction` and `maxAffectedRows`. Hidden in readonly profile. |
+| `execute_sql` | DML/DDL with `confirm:true`, optional `dryRun`, explicit `transaction` (`true` managed; `false` unmanaged with the connection's `ALLOW_UNMANAGED_BATCH` opt-in) and `maxAffectedRows`. Hidden in readonly profile. |
 
 Workflow:
 
@@ -295,7 +304,7 @@ Workflow:
 2. Call with `dryRun: true, confirm: true` → executes in a transaction and rolls it back.
 3. Call with `confirm: true` → commits (or rolls back if the affected-row limit is exceeded).
 
-`DELETE`, `TRUNCATE`, `DROP`, `ALTER ... DROP/REMOVE`, `MERGE ... DELETE` and destructive dynamic `EXEC` have an additional safeguard: the server sends an MCP elicitation request and waits for explicit user approval. `procedure_exec` requests approval only when the procedure definition contains destructive tokens or cannot be inspected; trusted metadata procedures (`sp_help`, `sp_helptext`, `sp_columns`, etc.) do not prompt. If the user declines or the client cannot request approval, **nothing is executed**. `confirm:true` from the LLM is not sufficient for these operations.
+`DELETE`, `TRUNCATE`, `DROP`, `ALTER ... DROP/REMOVE`, `MERGE ... DELETE` and a dynamic `EXEC` (`EXEC(<expression>)` or `EXEC @variable`, whose body the tool cannot inspect) have an additional safeguard: the server sends an MCP elicitation request and waits for explicit user approval. `procedure_exec` requests approval only when the procedure definition contains destructive tokens or cannot be inspected; trusted metadata procedures (`sp_help`, `sp_helpdb`, `sp_helptext`, `sp_columns`, `sp_pkeys`, `sp_fkeys`, `sp_statistics`) do not prompt. If the user declines or the client cannot request approval, **nothing is executed**; a client that does not declare `capabilities.elicitation.form` fails with `PERMISSION_DENIED` naming the missing capability. `confirm:true` from the LLM is not sufficient for these operations. `dryRun:true` does not request approval because the transaction is always rolled back, unless the batch calls a procedure without `EXEC` or runs a dynamic `EXEC`. Setting `MSSQL_REQUIRE_DESTRUCTIVE_APPROVAL=false` disables this gate for `execute_sql`; the response then reports `destructiveApproval: "disabled"` and `confirm:true` is still required.
 
 ### Diagnostics and security
 
@@ -407,7 +416,7 @@ If your client supports tool allow-lists, start with:
 ```text
 connections_list, connections_test, databases_list, schemas_list, objects_list,
 objects_search, object_describe, object_definition, columns_find, parameters_find, query_run,
-procedure_exec, table_sample, table_profile, data_search, query_plan, export_start,
+batch_validate, procedure_exec, table_sample, table_profile, data_search, query_plan, export_start,
 export_status, export_cancel
 ```
 
@@ -601,6 +610,8 @@ Then:
 - Rotate any credential that has been shared in chat or committed.
 - The server never returns passwords. `connections_list` exposes only alias, host, database, auth type, access and configured TLS settings.
 - `procedure_exec` uses rollback and an isolated connection, but a rollback cannot undo a procedure that issues `COMMIT` or performs non-transactional work. The tool rejects changes to the managed transaction and is not advertised as read-only to MCP clients. Grant `EXECUTE` only on reviewed procedures.
+- `execute_sql` with `transaction:false` gives up the managed transaction, rollback and the affected-row ceiling; the connection must opt in with `MSSQL_ALLOW_UNMANAGED_BATCH`. Reserve it for disposable or development databases with a least-privilege login.
+- `MSSQL_REQUIRE_DESTRUCTIVE_APPROVAL=false` skips human approval for destructive statements in `execute_sql`; keep the default unless the client cannot use elicitation and the risk is accepted.
 - Export files are written to the configured local directory with UUID filenames. Protect that directory and clean it up if it contains sensitive data.
 
 ## Development

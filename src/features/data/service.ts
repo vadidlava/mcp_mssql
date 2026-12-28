@@ -178,6 +178,9 @@ export class DataService {
             rowsAffected: result.rowsAffected,
             elapsedMs: result.elapsedMs,
             statements: classification.statements,
+            ...(result.duplicateColumns
+                ? { duplicateColumns: result.duplicateColumns }
+                : {}),
         };
         if (resultSets) {
             const fitted = ResultFormatter.fitResultSetsToChars(

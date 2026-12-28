@@ -144,6 +144,45 @@ describe("loadConfig", () => {
         expect(config.connections.certi?.trustServerCertificate).toBe(false);
     });
 
+    it("keeps unmanaged batches off by default", () => {
+        const defaults = ConfigLoader.load(base);
+        expect(defaults.connections.default?.allowUnmanagedBatch).toBe(false);
+        const enabled = ConfigLoader.load({
+            ...base,
+            MSSQL_ALLOW_UNMANAGED_BATCH: "true",
+        });
+        expect(enabled.connections.default?.allowUnmanagedBatch).toBe(true);
+    });
+
+    it("enables unmanaged batches per alias without leaking", () => {
+        const config = ConfigLoader.load({
+            MSSQL_MCP_CONNECTIONS: "alpha,beta",
+            MSSQL_CONN_ALPHA_SERVER: "alpha-sql",
+            MSSQL_CONN_ALPHA_DATABASE: "mydb",
+            MSSQL_CONN_ALPHA_USER: "reader",
+            MSSQL_CONN_ALPHA_PASSWORD: "secret",
+            MSSQL_CONN_ALPHA_ALLOW_UNMANAGED_BATCH: "true",
+            MSSQL_CONN_BETA_SERVER: "beta-sql",
+            MSSQL_CONN_BETA_DATABASE: "mydb",
+            MSSQL_CONN_BETA_USER: "reader",
+            MSSQL_CONN_BETA_PASSWORD: "secret",
+        });
+        expect(config.connections.alpha?.allowUnmanagedBatch).toBe(true);
+        expect(config.connections.beta?.allowUnmanagedBatch).toBe(false);
+    });
+
+    it("does not let the simple-connection flag unlock aliases", () => {
+        const config = ConfigLoader.load({
+            MSSQL_ALLOW_UNMANAGED_BATCH: "true",
+            MSSQL_CONN_ALPHA_SERVER: "alpha-sql",
+            MSSQL_CONN_ALPHA_DATABASE: "mydb",
+            MSSQL_CONN_ALPHA_USER: "reader",
+            MSSQL_CONN_ALPHA_PASSWORD: "secret",
+            MSSQL_CONN_ALPHA_ACCESS: "readwrite",
+        });
+        expect(config.connections.alpha?.allowUnmanagedBatch).toBe(false);
+    });
+
     it("exposes the default procedure allow-list and lets it be overridden", () => {
         const config = ConfigLoader.load(base);
         expect(config.allowedProcedures).toEqual([

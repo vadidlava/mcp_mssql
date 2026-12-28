@@ -37,6 +37,7 @@ export interface ConnectionSpec {
     connectTimeoutMs: number;
     maxRows?: number;
     maxAffectedRows: number;
+    allowUnmanagedBatch: boolean;
     appName: string;
     odbcDriver?: string;
 }
@@ -62,6 +63,7 @@ export interface ExportConfig {
 
 export interface AppConfig {
     profile: Profile;
+    requireDestructiveApproval: boolean;
     connections: Record<string, ConnectionSpec>;
     defaultAlias?: string;
     limits: Limits;
@@ -271,6 +273,12 @@ export class ConfigLoader {
               ? Object.keys(connections)[0]
               : undefined;
 
+        const requireDestructiveApproval = ConfigLoader.readBool(
+            map,
+            "MSSQL_REQUIRE_DESTRUCTIVE_APPROVAL",
+            true,
+        );
+
         const explicitProfile = ConfigLoader.readString(
             map,
             "MSSQL_MCP_PROFILE",
@@ -290,6 +298,7 @@ export class ConfigLoader {
 
         return {
             profile,
+            requireDestructiveApproval,
             connections,
             ...(defaultAlias ? { defaultAlias } : {}),
             limits,
@@ -599,6 +608,11 @@ export class ConfigLoader {
                 `${prefix}_MAX_AFFECTED_ROWS`,
                 defaults.maxAffectedRows,
                 0,
+            ),
+            allowUnmanagedBatch: ConfigLoader.readBool(
+                env,
+                `${prefix}_ALLOW_UNMANAGED_BATCH`,
+                false,
             ),
             appName:
                 ConfigLoader.readString(env, `${prefix}_APP_NAME`) ??

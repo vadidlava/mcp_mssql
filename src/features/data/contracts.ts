@@ -106,6 +106,20 @@ export const dataSearchSchema = targetSchema.extend({
         .describe("Total rows across tables (default 50)."),
 });
 
+export const batchValidateSchema = targetSchema.extend({
+    sql: z
+        .string()
+        .min(1)
+        .describe("T-SQL batch to compile. Nothing is executed."),
+    timeoutMs: z
+        .number()
+        .int()
+        .min(1)
+        .max(600000)
+        .optional()
+        .describe("Compile timeout in milliseconds."),
+});
+
 export const queryPlanSchema = targetSchema.extend({
     sql: z.string().min(1).describe("Read-only T-SQL query."),
     params: paramsSchema,
@@ -156,5 +170,6 @@ export type DataSearchTable = z.infer<
     typeof dataSearchSchema
 >["tables"][number];
 export type DataSearchInput = z.infer<typeof dataSearchSchema>;
+export type BatchValidateInput = z.infer<typeof batchValidateSchema>;
 export type QueryPlanInput = z.infer<typeof queryPlanSchema>;
 export type ProcedureExecInput = z.infer<typeof procedureExecSchema>;

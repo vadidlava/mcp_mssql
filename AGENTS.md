@@ -82,10 +82,12 @@ y cierre.
 - Las configuraciones de cliente de OpenCode se guardan en el perfil del usuario.
 - `test/docs.test.ts:36` incluye este mismo `AGENTS.md` en el chequeo de enlaces
   relativos.
-- `npm run typecheck` termina en 0 y `npm test` termina en 0 con 19/19 archivos y
-  218/218 pruebas.
+- `npm run typecheck` termina en 0 y `npm test` termina en 0 con 21/21 archivos y
+  359/359 pruebas.
 - `npm run format:check` termina en 0; la indentación es de 4 espacios, fijada por la
   clave `prettier` del manifiesto.
+- La versión `0.2.0` está en preparación en `develop`: `package.json`, `package-lock.json`,
+  `server.json` y `CHANGELOG.md` llevan `0.2.0`; aún sin etiqueta ni publicación en npm.
 - `@vadidlava/mssql-mcp@0.1.6` se publicó en npm mediante GitHub Actions con OIDC el 2026-12-17
   (UTC). La etiqueta `v0.1.6` y el `gitHead` de npm apuntan al commit `b06eb1d` de `main`.
   Se instala con

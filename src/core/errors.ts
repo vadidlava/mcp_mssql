@@ -44,6 +44,15 @@ interface SqlErrorInfo {
     message?: string;
 }
 
+/** Structured SQL Server diagnostic for tools that report an error as a result. */
+export interface SqlErrorDetails {
+    number?: number;
+    message: string;
+    line?: number;
+    severity?: number;
+    state?: number;
+}
+
 /**
  * Translates driver and SQL Server failures into the public error contract.
  * Pure and stateless: the class only groups the mapping rules in one place.
@@ -93,6 +102,54 @@ export class ErrorMapper {
             info.message !== undefined &&
             /batch is aborted|operation cancel/i.test(info.message)
         );
+    }
+
+    /**
+     * Structured server diagnostic (`number`, `line`, `severity`, `state`) for tools
+     * that return a compile error instead of throwing. Transport and timeout failures
+     * carry no error number, so the caller must still map those with `mapSqlError`.
+     */
+    static sqlErrorDetails(error: unknown): SqlErrorDetails {
+        const candidate =
+            error && typeof error === "object"
+                ? (error as {
+                      number?: unknown;
+                      lineNumber?: unknown;
+                      class?: unknown;
+                      state?: unknown;
+                      message?: unknown;
+                      originalError?: {
+                          info?: {
+                              number?: unknown;
+                              lineNumber?: unknown;
+                              class?: unknown;
+                              state?: unknown;
+                              message?: unknown;
+                          };
+                      };
+                  })
+                : {};
+        const info = candidate.originalError?.info;
+        const number = ErrorMapper.firstNumber(candidate.number, info?.number);
+        const line = ErrorMapper.firstNumber(
+            candidate.lineNumber,
+            info?.lineNumber,
+        );
+        const severity = ErrorMapper.firstNumber(candidate.class, info?.class);
+        const state = ErrorMapper.firstNumber(candidate.state, info?.state);
+        const message =
+            typeof candidate.message === "string"
+                ? candidate.message
+                : typeof info?.message === "string"
+                  ? info.message
+                  : "SQL Server returned an error.";
+        return {
+            ...(number === undefined ? {} : { number }),
+            message,
+            ...(line === undefined ? {} : { line }),
+            ...(severity === undefined ? {} : { severity }),
+            ...(state === undefined ? {} : { state }),
+        };
     }
 
     static mapSqlError(error: unknown): AppError {
@@ -175,6 +232,12 @@ export class ErrorMapper {
             hint: number ? `SQL Server error number: ${number}` : undefined,
             cause: error,
         });
+    }
+
+    private static firstNumber(...values: unknown[]): number | undefined {
+        return values.find(
+            (value): value is number => typeof value === "number",
+        );
     }
 
     static toPublicError(error: unknown): PublicError {
