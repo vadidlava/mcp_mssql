@@ -1,8 +1,8 @@
 # fix_013 · No hay forma de compilar un lote sin ejecutarlo
 
 > **fix_013** · Issue original: — · **Prioridad:** P3 (diagnóstico, sin riesgo de escritura) · **Proyecto:** `<repo>`
-> **Estado:** resuelto · Reportado 2026-12-28 · Corregido 2026-12-28 · Verificado — · Release —
-> **Verificación:** suite unitaria de la reconciliación en verde; verificación en vivo no realizada.
+> **Estado:** cerrado · Reportado 2026-12-28 · Corregido 2026-12-28 · Verificado 2026-12-28 · Release v0.1.9
+> **Verificación:** suite unitaria de la reconciliación en verde; verificación en vivo el 2026-12-28 sobre `@vadidlava/mssql-mcp@0.1.9`: `batch_validate` con `SELECT 1 AS x` devolvió `compiles:true` en los perfiles `full` y `readonly` (412 ms / 401 ms); el perfil `readonly` expone 27 herramientas (sin `execute_sql`) y `full` 28.
 > **Reportado por:** reconciliación 0.1.9; origen en la línea privada `../mcp-mssql`, `fix_012`.
 
 ---
@@ -99,5 +99,8 @@ Recordatorio: tras `npm run build` hay que reiniciar o recargar el servidor MCP.
   (nuevo), `src/features/data/contracts.ts`, `src/features/data/tools.ts`, `src/server.ts`.
 - Tests: `test/validate.test.ts` (nuevo), `test/integration/validate.test.ts` (nuevo),
   `test/tools.test.ts`, `test/services.test.ts`.
-- Estado en el índice: [`docs/fixes/README.md`](../README.md), fila `fix_013`, `resuelto` y sin
-  release. Verificación en vivo pendiente por exceder el alcance de esta reconciliación.
+- Estado en el índice: [`docs/fixes/README.md`](../README.md), fila `fix_013`, `cerrado` con
+  `Release v0.1.9`. Verificación en vivo el 2026-12-28 sobre `@vadidlava/mssql-mcp@0.1.9`:
+  `batch_validate` con `SELECT 1 AS x` devolvió `compiles:true` en los perfiles `full` y
+  `readonly` (412 ms / 401 ms); el perfil `readonly` expone 27 herramientas (sin `execute_sql`) y
+  `full` 28.
