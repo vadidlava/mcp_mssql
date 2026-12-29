@@ -363,7 +363,7 @@ More cases, including timeouts and truncated responses, are in the
 | [Installation and configuration](https://github.com/vadidlava/mcp_mssql/blob/main/docs/guides/INSTALLATION.md) | Step-by-step setup, client wiring and verification |
 | [Agent guide](https://github.com/vadidlava/mcp_mssql/blob/main/docs/guides/GUIA-PARA-AGENTES.md) | Which tool a model should choose, guards, rollback and export quirks |
 | [Architecture](https://github.com/vadidlava/mcp_mssql/blob/main/docs/architecture/README.md) | Layers, request lifecycle and the write-safety pipeline |
-| [Branches and releases](https://github.com/vadidlava/mcp_mssql/blob/main/docs/process/BRANCHING.md) | `develop`, release-only `main`, versioning and dependency rules |
+| [Branches and releases](https://github.com/vadidlava/mcp_mssql/blob/main/docs/process/BRANCHING.md) | `develop`, release and process PRs to `main`, versioning and dependency rules |
 | [Defect register](https://github.com/vadidlava/mcp_mssql/blob/main/docs/fixes/README.md) | One folder per reported defect, with states and evidence |
 | [Contributing](https://github.com/vadidlava/mcp_mssql/blob/main/CONTRIBUTING.md) | Branch flow, required checks, local setup and defect reports |
 | [Changelog](https://github.com/vadidlava/mcp_mssql/blob/main/CHANGELOG.md) | Notable changes per release |

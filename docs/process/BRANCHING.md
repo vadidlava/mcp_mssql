@@ -4,24 +4,41 @@
 
 | Branch | Purpose | Direct pushes |
 | --- | --- | --- |
-| `main` | Released state. Every commit on `main` is a release and is tagged | Forbidden; merge only through a release PR |
+| `main` | Released state. Receives tagged release PRs and non-release process PRs | Forbidden; merge only through a PR (release or process) |
 | `develop` | Integration of ongoing work | Allowed by maintainers; PRs preferred |
 | `feature/<name>` | One change | — |
 | `fix_<NNN>-<slug>` | One reported defect, matching its `docs/fixes/fix_<NNN>-<slug>/` folder | — |
 | `hotfix/<name>` | Urgent fix branched from `main` | — |
 
-`develop` is the default working branch. `main` only receives merges from `develop` (release) or
-from a `hotfix/*` branch.
+`develop` is the default working branch. `main` only receives merges from `develop` through a release PR or a process PR, or from a `hotfix/*` branch.
 
 ## Flow
 
 1. Branch `feature/<name>` from `develop`.
 2. Open a PR into `develop`. Required checks: `npm run typecheck`, `npm run format:check`,
    `npm test` and `npm run build`.
-3. Release: open a PR `develop` -> `main` titled `release vX.Y.Z`.
-4. In the release PR, on `develop`: bump `package.json`, update `CHANGELOG.md` and keep every manifest that carries a version on the same number. `main` receives no direct commit.
-5. After the merge, create the annotated tag `vX.Y.Z` on the merge commit on `main`. `main` is never merged back into `develop`; every change flows `develop` -> `main`.
-6. Hotfix: branch `hotfix/<name>` from `main`, PR into `main`, tag a patch release.
+3. Process PR: when the diff only touches the process and orchestration paths (see "Process PRs"), open a PR `develop` -> `main` titled `process: <summary>`. No version bump and no tag.
+4. Release: open a PR `develop` -> `main` titled `release vX.Y.Z`.
+5. In the release PR, on `develop`: bump `package.json`, update `CHANGELOG.md` and keep every manifest that carries a version on the same number. `main` receives no direct commit.
+6. After the merge, create the annotated tag `vX.Y.Z` on the merge commit on `main`. `main` is never merged back into `develop`; every change flows `develop` -> `main`.
+7. Hotfix: branch `hotfix/<name>` from `main`, PR into `main`, tag a patch release.
+
+## Process PRs
+
+A process PR is a `develop` -> `main` pull request whose diff only touches these paths:
+
+- `.opencode/`
+- `.agents/`
+- `PLAN.md`
+- `AGENTS.md`
+- `CONTRIBUTING.md`
+- `README.md`
+- `docs/decisions/`
+- `docs/process/`
+
+A process PR carries no version bump and no tag. Any other path requires a release PR.
+Nothing is pushed to `main` directly: a maintainer opens the PR and merges it on GitHub;
+its merge commit is the only new commit on `main`.
 
 ## Versioning
 

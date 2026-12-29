@@ -44,7 +44,7 @@ apuntar a una base compartida, de laboratorio o de producción.
   `abierto → resuelto → verificado → cerrado`. Los números son secuenciales y
   append-only: no se reutilizan ni se renumeran.
 - El flujo de ramas, PR y releases es el de `docs/process/BRANCHING.md`: trabajo en
-  `develop`, `main` solo recibe releases etiquetados y los fixes usan
+  `develop`, `main` recibe los PR de release etiquetados y los PR de proceso, y los fixes usan
   `fix_<NNN>-<slug>`.
 - No se usa un framework de especificaciones: no hay `openspec/`, `.specify/` ni
   `specs/` en el repositorio.
