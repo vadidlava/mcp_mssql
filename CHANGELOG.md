@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-28
+
+### Changed
+
+- Documentation closure of `fix_011` and `fix_013` (verified 2026-12-28, release v0.1.9).
+- Orchestration tooling (`.agents/`, `.opencode/`, `PLAN.md`) is now versioned; decision in `docs/decisions/DECISION-TOOLING-VERSIONADO-2026-12-28.md`. No product change.
+
 ## [0.1.9] - 2026-12-28
 
 This release reconciles the published 0.1.8 line with the private 0.2.0 line; the code was

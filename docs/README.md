@@ -93,7 +93,7 @@ Or install a packed tarball, which is the same package npm publishes:
 
 ```shell
 npm pack
-npm install -g ./vadidlava-mssql-mcp-0.1.9.tgz
+npm install -g ./vadidlava-mssql-mcp-0.1.10.tgz
 ```
 
 Verify the global package is installed with `npm ls -g @vadidlava/mssql-mcp`; the `mssql-mcp` command is then on `PATH` on every platform.
