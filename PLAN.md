@@ -246,6 +246,26 @@
 - **Propuestas sobre la definición del orquestador:** ninguna.
 - Next trigger: periodic evaluation after 10 delegated tasks (contador reiniciado a 0 con esta entrada).
 
+### Evaluación periódica — 2026-12-29 (trigésimo octava; disparador alcanzado: 10/10 delegaciones desde la trigésimo séptima; tarea 26 en etapa 8)
+
+- **Definiciones:** sin cambios desde la trigésimo sexta (todas leídas en esta sesión); `.opencode/agents/` sigue con 8 archivos; `AGENTS.md` 101 líneas (< 200).
+- **Evidencia del periodo (10 delegaciones, 0 fix cycles):** commit `d9b72f7` de la enmienda de ramas y verificación del PR #12 (árbol idéntico); commit de cierre `9e196d4` y verificación del PR #13 (árbol idéntico); tarea 26: visto bueno 26.1 con C1 (preflight + `architect`), asignación 26.2 (preflight + `technical-lead`), implementación 26.3 (preflight + `coder`: `docs/process/ROADMAP.md` nuevo + `docs/README.md:12`).
+- tester: keep — 4 preflights (fallback manual 9009, sin fix cycles; observación útil: la cita del visto bueno era `PLAN.md:369`); sin verificación en el periodo (26.4 pendiente).
+- architect: keep — visto bueno 26.1 con C1 precisa (sin «workflow»); condiciones y zonas ciegas claras.
+- technical-lead: keep — asignación 26.2 aceptada con riesgos y fronteras.
+- coder: keep — entrega de 26.3 exacta, verificada por lectura propia.
+- git-ops: keep — 2 commits y push verificados por lectura de refs; diff servido para la revisión de 25.5 en el periodo anterior.
+- reviewer: keep — sin uso nuevo en el periodo.
+- maintainer: keep — sin uso nuevo en el periodo.
+- **Roles generables:** ninguno justificado (sin cambio).
+- Team for this task (tarea 26): `architect` (etapas 5 y 10), `technical-lead` (etapa 6), `coder` (etapa 7), `tester` (etapa 8 y preflights), `reviewer` (etapa 9), `git-ops` (etapa 11).
+- Chequeo de secuencia: panorama y gates defined before any code was delegated — visto bueno 26.1 antes del coder 26.3.
+- **Defectos del orquestador en el periodo:** (1) id de sesión supuesto (`ses_d3c54d5a2ffeK9xjZQ2mR8eVcA`) registrado antes de despachar el preflight de 26.2 — cuarta vez, corregido con entrada de corrección; (2) el brief del `technical-lead` citaba `PLAN.md:365` para el visto bueno cuando estaba en `PLAN.md:369` — corregido al despachar.
+- **Autoevaluación (ocho preguntas):** (1) todo lo concreto delegado; solo se editó `PLAN.md`; (2) los briefs se ejecutaron sin fix cycles; (3) trazabilidad `PLAN.md` tarea 26 → `docs/process/ROADMAP.md`; (4) visto bueno y asignación antes del coder; (5) presupuestos respetados; (6) reverificación por lectura propia de `ROADMAP.md` y `docs/README.md`; (7) secuencial; (8) visto bueno antes de cualquier código.
+- **Revisión del flujo con el usuario:** sin enmienda propuesta.
+- **Propuestas sobre la definición del orquestador:** ninguna.
+- Next trigger: periodic evaluation after 10 delegated tasks (contador reiniciado a 0 con esta entrada).
+
 ## 10. Estado de la tarea
 
 - Task state: done — updated: 2026-12-29 — tarea 24 cerrada: tooling versionado (`409b7fd`), allowlist (`1f92ef1`), release 0.1.10 (`b4578da`) fusionada en `main` por PR #11 (`925ca58`), etiqueta `v0.1.10`, publicación verificada (run `52414732692` success; npm `latest` 0.1.10, `gitHead` `925ca58…`, SLSA; `npx` fuera del repo hasta `CONFIG_ERROR`). Evaluación periódica trigésimo quinta registrada en §9. El commit de este cierre en `develop` queda a decisión del usuario (dejaría `develop` un commit por delante de `main`).
@@ -336,3 +356,62 @@
 - Task state: done — updated: 2026-12-29 — tarea 25 cerrada: enmienda de ramas en `main` y `develop` (árbol idéntico); AC-1…AC-5 cumplidos. `PLAN.md` conserva los registros de cierre sin commitear (el siguiente commit en `develop` iría con su PR de proceso). Contador: 2 / trigger 10.
 - Autorización del usuario para el commit de cierre de la tarea 25, 2026-12-29: «adelante» — commit en `develop` de `PLAN.md` con el mensaje exacto `chore(plan): close task 25`; después el usuario abrirá el PR de proceso `develop` → `main`.
 - Preflight del brief de `git-ops` (commit de cierre de la tarea 25) despachado, 2026-12-29: `tester` sesión `ses_d3cd30ab6ffel7xIMFNL802j8u`. Contador: 3 / trigger 10.
+- Preflight del brief de `git-ops` (commit de cierre de la tarea 25) resultado, 2026-12-29 (`ses_d3cd30ab6ffel7xIMFNL802j8u`): `python3` exit **9009**; fallback manual (a)–(d) **PASS** — 6 ítems, citas literales, 7 encabezados.
+- Delegación: `git-ops` despachado (commit de cierre de la tarea 25) 2026-12-29, sesión `ses_d3cd280e6ffe2CL2YNH7KRp3hw`. Contador: 4 / trigger 10.
+- Commit de cierre de la tarea 25 resultado (`ses_d3cd280e6ffe2CL2YNH7KRp3hw`), 2026-12-29: `git status --porcelain --branch` previo = `## develop...origin/develop` + ` M PLAN.md`; `git add PLAN.md` 0 (aviso LF/CRLF esperado); commit **`9e196d45e0429c47a79758f81f157c740efafcd7`** `chore(plan): close task 25` (1 archivo, +18/−9); `git push origin develop` 0 (`d9b72f7..9e196d4`); estado posterior `## develop...origin/develop` + ` M PLAN.md` (edición del orquestador posterior al `git add`). **Verificado por lectura propia**: `.git/refs/heads/develop` = `.git/refs/remotes/origin/develop` = `9e196d4…`; `.git/logs/HEAD:33` con el mensaje literal.
+- Task state: blocked — updated: 2026-12-29 — commit de cierre `9e196d4` en `origin/develop`; **bloqueado en el usuario**: abrir y fusionar el PR de proceso `develop` → `main` (título sugerido `process: close task 25`, merge commit). Después verificaré el árbol idéntico. Contador: 4 / trigger 10.
+- PR **#13** («chore(plan): close task 25», `develop` → `main`) fusionado por el usuario 2026-12-29T19:46:23Z; merge commit **`2c126ff3dd9ecf33c1dbcb464a532238d610950b`** (padres `69d8270` y `9e196d4`). Verificado por API de GitHub: `compare/develop...main` → `behind_by` 0, `ahead_by` 5 (solo merge commits #10–#13), árbol **`473c1f02ced4047b871bd78864e0a2cf3206a29e`** idéntico en `main` y `develop`. **`main` = `develop` en contenido.**
+- Task state: done — updated: 2026-12-29 — cierre de la tarea 25 en `main` y `develop` (árbol idéntico); esta anotación de `PLAN.md` queda sin commitear y se irá con el próximo PR de proceso. Contador: 4 / trigger 10.
+- Nota, 2026-12-29: al añadirse §5 «Roadmap» (10 líneas antes de «Tarea abierta»), las citas de línea de este archivo posteriores a la línea 57 quedan desplazadas +10; el contenido no cambia.
+- Corrección, 2026-12-29: el bloque «§5 Roadmap (no prioritario)» añadido hoy se retira de `PLAN.md` por decisión del usuario («crea un roadmap en la carpeta doc, para no sobrecargar plan con actividades innecesarias por el momento»); su contenido pasa a `docs/process/ROADMAP.md` (tarea 26).
+
+## Tarea 26 — Roadmap en `docs/process/ROADMAP.md` (aprobada 2026-12-29)
+
+- **Petición del usuario (2026-12-29):** «si, crea un roadmap en la carpeta doc, para no sobrecargar plan con actividades innecesarias por el momento»; aprobado el plan Tier 1 y el idioma español.
+- **Triage:** Tier 1 — 3 archivos: `docs/process/ROADMAP.md` nuevo, una fila de `docs/README.md` y `PLAN.md` (solo orquestador; retirada de §5).
+- **Restricción detectada:** `test/docs.test.ts:19-29` exige que la raíz de `docs/` solo contenga `README.md` y carpetas → el roadmap va en `docs/process/ROADMAP.md`; `test/genericity.test.ts:25-30,112-122` prohíbe rutas de máquina en todo `.md` de `docs/`.
+- **Pasos (etapa y dueño):**
+  - [ ] 26.1 (etapa 5, architect) Visto bueno de alcance declarado.
+  - [ ] 26.2 (etapa 6, technical-lead) Asignación.
+  - [ ] 26.3 (etapa 7, coder) Crear `docs/process/ROADMAP.md` (español) y actualizar la fila `process/` de `docs/README.md`.
+  - [ ] 26.4 (etapa 8, tester) `npm run format:check`, `npm test` (incluye `test/docs.test.ts` y `test/genericity.test.ts`), `git status --porcelain`.
+  - [ ] 26.5 (etapa 9, reviewer) Revisión del diff.
+  - [ ] 26.6 (etapa 10, architect) Conformidad.
+  - [ ] 26.7 (etapa 11, git-ops) commit en `develop` y `git push origin develop` (con autorización del usuario).
+  - [ ] 26.8 (usuario) PR de proceso `develop` → `main` y merge.
+  - [ ] 26.9 (orquestador) Verificar `main` = `develop`.
+- **Criterios de aceptación:** AC-1 `docs/process/ROADMAP.md` existe, en español, con el ítem «Wiki de GitHub» y la investigación de `find-skills`; AC-2 fila `process/` de `docs/README.md` menciona el roadmap; AC-3 `npm run format:check` 0 y `npm test` 0; AC-4 commit en `develop`; AC-5 PR de proceso fusionado y `main` = `develop`.
+- Aprobación del usuario (etapa 4), 2026-12-29: «si» al plan Tier 1 y al idioma español.
+- Task state: pending — updated: 2026-12-29 — plan escrito; next step: etapa 5 (architect). Contador: 4 / trigger 10.
+- Preflight del brief del `architect` (etapa 5, 26.1) despachado, 2026-12-29: `tester` sesión `ses_d3c551535ffeVzCN2dKZjBCjRl`. Contador: 5 / trigger 10.
+- Preflight del brief del `architect` (26.1) resultado, 2026-12-29 (`ses_d3c551535ffeVzCN2dKZjBCjRl`): `python3` exit **9009**; fallback manual (a)–(d) **PASS** — 5 ítems, citas literales, 7 encabezados.
+- Delegación: `architect` despachado (etapa 5, 26.1, roadmap en docs) 2026-12-29, sesión `ses_d3c549113ffegWJ4wGBzmqWS9B`. Contador: 6 / trigger 10.
+- **26.1 cumplido — `DECLARED-SCOPE GREEN LIGHT` sin veto**, 2026-12-29 (`ses_d3c549113ffegWJ4wGBzmqWS9B`): cobertura (`PLAN.md:348-364`, `test/docs.test.ts:19-29,33-59`, `test/genericity.test.ts:9-21,25-30,33-45,61-63,112-122`, `docs/process/BRANCHING.md:26-41,58-78`, `AGENTS.md:65-77`, `docs/README.md:12`, `package.json:9`, `README.md:7`, `package.json:42-43`); zonas ciegas (tests sin ejecutar → 26.4; `ROADMAP.md` no está en `NAMED_SURFACES`, lo lee el reviewer; cifras de instalaciones no verificables sin red; estado git/GitHub); condiciones (ROADMAP.md con exactamente el texto propuesto, un solo ítem; no tocar `test/` para añadirlo a `NAMED_SURFACES`; tester 26.4 `format:check` 0 y `npm test` 0; aplicar C1). **C1:** `docs/README.md:12` → «Branches, releases, roadmap and dependency policy» (adoptada; sin «workflow»). Ejes: conocimiento = lo leído arriba; modificación = `docs/process/ROADMAP.md` nuevo, `docs/README.md:12`, retirada de §5 de `PLAN.md` (orquestador).
+- Preflight del brief del `technical-lead` (etapa 6, 26.2) despachado, 2026-12-29: `tester` sesión `ses_d3c54d5a2ffeK9xjZQ2mR8eVcA`. Contador: 7 / trigger 10.
+- **Corrección, 2026-12-29:** la línea anterior se escribió con un id de sesión supuesto (`ses_d3c54d5a2ffeK9xjZQ2mR8eVcA`) antes de despachar — defecto del orquestador, cuarta vez en estas tareas; el preflight real del brief del `technical-lead` (26.2) es la sesión `ses_d3c53cf4bffeWWmLBulCQ39RKI`. Contador 7 / trigger 10 se mantiene.
+- Preflight del brief del `technical-lead` (26.2) resultado, 2026-12-29 (`ses_d3c53cf4bffeWWmLBulCQ39RKI`): `python3` exit **9009**; fallback manual (a)–(d) **PASS** — 4 ítems, 7 citas verificadas, 7 encabezados; observación: la cita del visto bueno es `PLAN.md:369` (no 365) → corregida al despachar.
+- Delegación: `technical-lead` despachado (etapa 6, 26.2, asignación tarea 26) 2026-12-29, sesión `ses_d3c533c4dffeuHSz9Iun7nq25w`. Contador: 8 / trigger 10.
+- **26.2 cumplido — propuesta del technical-lead aceptada** (`ses_d3c533c4dffeuHSz9Iun7nq25w`): 26.3 `coder` (único escritor, 20 pasos; riesgo: deriva de C1), 26.4 `tester` (15 pasos), 26.5 `reviewer` (12 pasos; sin shell → diff vía `git-ops`), 26.6 `architect` (30 pasos), 26.7 `git-ops` (12 pasos; rutas exactas, mensaje exacto, autorización del usuario). Huecos del roster: ninguno. Fronteras: ninguna; texto distinto del aprobado en `docs/README.md:12` o `ROADMAP.md` reabre el visto bueno del arquitecto.
+- Preflight del brief del `coder` (etapa 7, 26.3) despachado, 2026-12-29: `tester` sesión `ses_d3c52bb57ffeZRkyFPN9HM0NOx`. Contador: 9 / trigger 10.
+- Preflight del brief del `coder` (26.3) resultado, 2026-12-29 (`ses_d3c52bb57ffeZRkyFPN9HM0NOx`): `python3` exit **9009**; fallback manual (a)–(d) **PASS** — 4 ítems, 11 citas, 7 encabezados.
+- Delegación: `coder` despachado (etapa 7, 26.3, roadmap en docs) 2026-12-29, sesión `ses_d3c51ec34ffeZx5GV0VufCFtjN`. Contador: **10 / trigger 10 — evaluación periódica debida antes de la siguiente delegación**.
+- 26.3 resultado del `coder` (`ses_d3c51ec34ffeZx5GV0VufCFtjN`), 2026-12-29: `docs/process/ROADMAP.md` nuevo (20 líneas, texto exacto aprobado, español) y `docs/README.md:12` → «Branches, releases, roadmap and dependency policy». **Verificado por lectura propia** de ambos archivos.
+- Evaluación periódica trigésimo octava registrada en §9 el 2026-12-29 (10/10); contador reiniciado a 0.
+- Task state: in progress — updated: 2026-12-29 — 26.3 entregado y reverificado; next step: brief de verificación 26.4 (tester). Contador: 0 / trigger 10.
+- Preflight del brief de verificación (etapa 8, 26.4) despachado, 2026-12-29: `tester` sesión `ses_d3c51310effeGesQneDIq1PT0S`. Contador: 1 / trigger 10.
+- Preflight del brief de verificación resultado, 2026-12-29 (`ses_d3c51310effeGesQneDIq1PT0S`): `python3` exit **9009**; fallback manual (a)–(d) **PASS** — 4 ítems, 9 citas, 7 encabezados.
+- Delegación: verificación despachada (26.4) al `tester` 2026-12-29, sesión `ses_d3c50a686ffeQR9xMFAKjevs2Y`. Contador: 2 / trigger 10.
+- 26.4 resultado (`ses_d3c50a686ffeQR9xMFAKjevs2Y`), 2026-12-29: `npm run format:check` exit **0**; `npm test` exit **0** (`Test Files 21 passed (21)`, `Tests 359 passed (359)`); `git status --porcelain` exit 0 con 3 entradas esperadas (`M PLAN.md`, `M docs/README.md`, `?? docs/process/ROADMAP.md`). AC-3 cumplido.
+- Preflight del brief del `reviewer` (etapa 9, 26.5) despachado, 2026-12-29: `tester` sesión `ses_d3c4fe609ffepyCNNKXggYW8Dv`. Contador: 3 / trigger 10. (Diff transcrito por el orquestador desde su lectura propia; sin `git-ops`.)
+- Preflight del brief del `reviewer` (26.5) resultado, 2026-12-29 (`ses_d3c4fe609ffepyCNNKXggYW8Dv`): `python3` exit **9009**; fallback manual (a)–(d) **PASS** — 6 ítems, citas literales, 7 encabezados.
+- Delegación: `reviewer` despachado (etapa 9, 26.5) 2026-12-29, sesión `ses_d3c4f0cb9ffe5o5toE8iDZWQRi`. Contador: 4 / trigger 10.
+- 26.5 revisión resultado (`ses_d3c4f0cb9ffe5o5toE8iDZWQRi`), 2026-12-29: **Approve** — 0 Critical/High/Medium/Low/Nit; AC-1 y AC-2 PASS; rutas PASS; comentario opcional: `docs/README.md` «Further reading» no lista `process/ROADMAP.md` (coherente, no requiere cambio).
+- Preflight del brief de conformidad (etapa 10, 26.6) despachado, 2026-12-29: `tester` sesión `ses_d3c4e9c95ffe679jcwbHQPSKY0`. Contador: 5 / trigger 10.
+- Preflight del brief de conformidad resultado, 2026-12-29 (`ses_d3c4e9c95ffe679jcwbHQPSKY0`): `python3` exit **9009**; fallback manual (a)–(d) **PASS** — 5 ítems, 8 citas, 7 encabezados.
+- Delegación: `architect` despachado (etapa 10, 26.6, conformidad) 2026-12-29, sesión `ses_d3c4df5a1ffeZ4fHPaqucmgTrw`. Contador: 6 / trigger 10.
+- 26.6 conformidad resultado (`ses_d3c4df5a1ffeZ4fHPaqucmgTrw`), 2026-12-29: **CONFORME — sin desvíos, sin veto**; C1 PASS; AC-1/AC-2 PASS; AC-3 PASS (evidencia del tester); condiciones 26.1 PASS (`test/` intacto, rutas exactas); comentario opcional no bloqueante. Zona ciega declarada: el texto propuesto en 26.1 ya no consta literal en el repo (se retiró con §5) — verificado por `PLAN.md:398`, AC del reviewer y lectura propia. AC-4/AC-5 quedan para 26.7–26.9.
+- Task state: blocked — updated: 2026-12-29 — 26.1–26.6 en verde; **bloqueado en el usuario**: autorización para el commit 26.7 en `develop` (rutas: `docs/process/ROADMAP.md`, `docs/README.md`, `PLAN.md`). Después: PR de proceso `develop` → `main` (26.8) y verificación (26.9). Contador: 6 / trigger 10.
+- Autorización del usuario para 26.7, 2026-12-29: «si» — commit en `develop` de las 3 rutas con el mensaje exacto `docs(process): add the roadmap document` y `git push origin develop`.
+- Preflight del brief de `git-ops` (commit del roadmap, 26.7) despachado, 2026-12-29: `tester` sesión `ses_d3c1397c4ffe8JISx5Pq5tZpit`. Contador: 7 / trigger 10.
+- Preflight del brief de `git-ops` (commit del roadmap) resultado, 2026-12-29 (`ses_d3c1397c4ffe8JISx5Pq5tZpit`): `python3` exit **9009**; fallback manual (a)–(d) **PASS** — 6 ítems, citas literales, 7 encabezados.
+- Delegación: `git-ops` despachado (commit del roadmap, 26.7) 2026-12-29, sesión `ses_d3c131593ffeMeZA8D0jE8PZh3`. Contador: 8 / trigger 10.

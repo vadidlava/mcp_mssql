@@ -9,7 +9,7 @@ An MCP (Model Context Protocol) server for Microsoft SQL Server, designed for co
 | `docs/README.md` | This guide: tools, exports, security and the full environment table |
 | `architecture/` | Purpose, layers, request flow, safety pipeline and component catalogue |
 | `guides/` | [Installation and configuration](guides/INSTALLATION.md) and the agent guide |
-| `process/` | Branches, releases and dependency policy |
+| `process/` | Branches, releases, roadmap and dependency policy |
 | `decisions/` | Decision records with their rationale |
 | `fixes/` | One folder per reported defect, with state and evidence |
 | `history/` | Historical session context; verify it against code, not prose |
