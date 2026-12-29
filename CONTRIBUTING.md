@@ -1,14 +1,15 @@
 # Contributing
 
 Thanks for improving `mssql-mcp`. This project keeps a small, reviewable workflow: one branch per
-change, one pull request into `develop`, and a release-only `main`. The full policy — branches,
+change, one pull request into `develop`, and a `main` that only receives pull requests. The full policy — branches,
 releases, versioning and dependency rules — lives in
 [docs/process/BRANCHING.md](docs/process/BRANCHING.md).
 
 ## Branches and pull requests
 
-- Work happens on `develop`. `main` only receives release merges (`develop` -> `main`) or hotfixes,
-  and every commit on `main` is tagged.
+- Work happens on `develop`. `main` only receives release merges (`develop` -> `main`), process
+  merges (orchestration and process paths only, see [docs/process/BRANCHING.md](docs/process/BRANCHING.md)) or hotfixes,
+  and every release commit on `main` is tagged.
 - Branch `feature/<name>` from `develop` for a change, or `fix_<NNN>-<slug>` for a reported defect.
   A fix branch matches its `docs/fixes/fix_<NNN>-<slug>/` folder.
 - Open the pull request into `develop` with a short description and the checks you ran.
