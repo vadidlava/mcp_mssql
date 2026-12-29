@@ -134,6 +134,12 @@ permissions:
     resource: "git push origin refs/tags/v0.1.9 *"
     effect: allow
   - action: shell
+    resource: "git tag -a v0.1.10 -m *"
+    effect: allow
+  - action: shell
+    resource: "git push origin refs/tags/v0.1.10 *"
+    effect: allow
+  - action: shell
     resource: "git push --force-with-lease=refs/heads/develop:bf6132157af7ccc3a0e0dccb9fc946db04b27f39 origin develop *"
     effect: allow
   - action: shell
@@ -190,7 +196,8 @@ Reglas:
   `git tag -a v0.1.2 -m <mensaje>` y `git push origin refs/tags/v0.1.2`, o
   con `git tag -a v0.1.8 -m <mensaje>` y
   `git push origin refs/tags/v0.1.8`, o con `git tag -a v0.1.9 -m <mensaje>` y
-  `git push origin refs/tags/v0.1.9`, solo sobre el SHA que el encargo
+  `git push origin refs/tags/v0.1.9`, o con `git tag -a v0.1.10 -m <mensaje>` y
+  `git push origin refs/tags/v0.1.10`, solo sobre el SHA que el encargo
   entregue y solo cuando lo pida expresamente. La etiqueta apunta a un
   commit ya presente en el remoto, así que no escribe en `main`. Nunca
   etiquetas por iniciativa propia ni mueves una etiqueta ya publicada.
