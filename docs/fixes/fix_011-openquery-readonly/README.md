@@ -1,8 +1,8 @@
 # fix_011 · `query_run` rechaza `OPENQUERY` de solo lectura
 
 > **fix_011** · Issue original: — · **Prioridad:** P2 (consulta de solo lectura rechazada) · **Proyecto:** `<repo>`
-> **Estado:** resuelto · Reportado 2026-12-24 · Corregido 2026-12-24 · Verificado — · Release —
-> **Verificación:** suite unitaria y build del 2026-12-24 (Windows, PowerShell 7.7.1, Node v24.20.0): `npm run typecheck` 0; `npm run format:check` 0; `npm test` 19/19 archivos, 218/218 pruebas; `npm run build` 0; `npm pack --dry-run` 106 archivos con `dist/index.js`; `npm run qa:battery` con `MSSQL_QA_CONFIG=opencode.json` 29 pass, 0 fail, 7 skipped, N12–N14 PASS. Prueba en vivo contra un servidor enlazado real: pendiente (ver §9).
+> **Estado:** cerrado · Reportado 2026-12-24 · Corregido 2026-12-24 · Verificado 2026-12-28 · Release v0.1.9
+> **Verificación:** suite unitaria y build del 2026-12-24 (Windows, PowerShell 7.7.1, Node v24.20.0): `npm run typecheck` 0; `npm run format:check` 0; `npm test` 19/19 archivos, 218/218 pruebas; `npm run build` 0; `npm pack --dry-run` 106 archivos con `dist/index.js`; `npm run qa:battery` con `MSSQL_QA_CONFIG=opencode.json` 29 pass, 0 fail, 7 skipped, N12–N14 PASS. Verificación en vivo del 2026-12-28 sobre `@vadidlava/mssql-mcp@0.1.9` instalado desde npm y con la configuración del cliente recargada: `query_run` con `SELECT 1 AS X FROM OPENQUERY(<servidor>, 'SELECT 1 AS x FROM DUAL')` devolvió 1 fila `x:1` (709 ms) desde el servidor enlazado real del entorno reportado (ver §9).
 > **Reportado por:** informe de un cliente LLM (2026-12-24).
 
 ---
@@ -83,7 +83,7 @@ npm run typecheck; npm run format:check; npm test; npm run build; npm pack --dry
 
 Recordatorio: tras `npm run build` hay que reiniciar o recomponer el cliente MCP; si no, las herramientas en vivo siguen sirviendo el `dist/` anterior y el rechazo persiste.
 
-La ejecución real de `OPENQUERY` contra un servidor enlazado no se verifica en esta tarea: el alias solo existe en el entorno reportado. Quien lo valide debe hacerlo tras `npm run build` y reiniciar el cliente; por eso el reporte no pasa de `resuelto`.
+El 2026-12-28 se probó en vivo contra el servidor enlazado real del entorno reportado, con `@vadidlava/mssql-mcp@0.1.9` instalado desde npm y la configuración del cliente recargada: `query_run` con `SELECT 1 AS X FROM OPENQUERY(<servidor>, 'SELECT 1 AS x FROM DUAL')` devolvió 1 fila `x:1` en 709 ms.
 
 ## 8. Notas
 
@@ -100,4 +100,4 @@ La ejecución real de `OPENQUERY` contra un servidor enlazado no se verifica en 
 - **Archivos:** `src/core/guard.ts`, `src/features/data/service.ts`, `test/guard.test.ts`, `test/services.test.ts`, `test/query-plan.test.ts`, `scripts/mcp-battery.mjs`, `docs/guides/GUIA-PARA-AGENTES.md`, `docs/README.md`, `docs/architecture/README.md`, `CHANGELOG.md`, este reporte y `docs/fixes/README.md`.
 - **Tests añadidos:** 57 pruebas unitarias nuevas en 12 bloques (50 en `test/guard.test.ts`, 5 en `test/services.test.ts` —incluidas las dos de cableado de `ExportJobManager.start` y `export_start`— y 2 en `test/query-plan.test.ts`); casos N12–N14 de la batería.
 - **Evidencia literal del 2026-12-24** (Windows, PowerShell 7.7.1, Node v24.20.0): `npm run typecheck` 0; `npm run format:check` 0 (`All matched files use Prettier code style!`); `npm test` 0 con 19/19 archivos y 218/218 pruebas; `npm run build` 0; `npm pack --dry-run` 0 con 106 archivos y `dist/index.js`; `npm run qa:battery` con `MSSQL_QA_CONFIG=opencode.json` 0 con 29 pass, 0 fail, 0 blocked, 7 skipped y N12–N14 PASS; `distLastWrite` `2026-12-24T17:16:35.690Z`. Los casos P16–P22 quedan SKIPPED por variables de tabla y de procedimiento no definidas en el entorno de la batería.
-- **Pendiente para `verificado`:** ejecutar en vivo `SELECT 1 AS X FROM OPENQUERY(…)` contra un servidor enlazado tras `npm run build` y reiniciar el cliente MCP; el servidor enlazado solo existe en el entorno reportado. Por eso `Verificado` y `Release` siguen vacíos y el estado es `resuelto`, no `verificado` (ver §7).
+- **Verificación en vivo (2026-12-28):** `@vadidlava/mssql-mcp@0.1.9` instalado desde npm y configuración del cliente recargada; `query_run` con `SELECT 1 AS X FROM OPENQUERY(<servidor>, 'SELECT 1 AS x FROM DUAL')` devolvió 1 fila `x:1` (709 ms) desde el servidor enlazado real del entorno reportado. Con la etiqueta `v0.1.9` publicada en `main`, el fix queda `cerrado` (ver §7).
